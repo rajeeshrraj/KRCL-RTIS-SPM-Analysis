@@ -1,0 +1,1650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Konkan Railway | Speedometer Analysis V3.0</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>
+:root{--navy:#12304a;--blue:#1769aa;--cyan:#e9f4fb;--ink:#203040;--muted:#657789;--line:#dce5ec;--bg:#f3f6f9;--green:#18845b;--red:#bd3c3c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:14px/1.45 "Segoe UI",Arial,sans-serif;color:var(--ink)}
+header{background:linear-gradient(115deg,#102d46,#175b88);color:#fff;padding:14px max(20px,calc((100% - 1250px)/2));box-shadow:0 3px 12px #102d4625}
+.brand{font-size:12px;letter-spacing:2px;opacity:.9;font-weight:700}.headrow{display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap}.brandblock{display:flex;align-items:center;gap:15px}.krlogo{width:76px;height:76px;object-fit:contain;background:#fff;border-radius:10px;padding:4px}.loco-strip{display:flex;align-items:center;gap:8px}.loco-card{width:118px;height:72px;position:relative;border:1px solid #ffffff55;border-radius:8px;overflow:hidden;background:#fff}.loco-card img{width:100%;height:100%;object-fit:cover}.loco-card span{position:absolute;bottom:0;left:0;right:0;background:#09243bdc;color:#fff;text-align:center;font-size:10px;font-weight:800;padding:3px}.headcopy h1{font-size:25px;margin:5px 0 0;letter-spacing:.4px}.sub{opacity:.82;margin-top:3px}.pill{border:1px solid #ffffff66;border-radius:30px;padding:7px 12px;font-size:12px}
+main{max-width:1250px;margin:22px auto;padding:0 18px 40px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}.tab{border:1px solid var(--line);background:#fff;color:var(--navy);padding:10px 15px;border-radius:8px;cursor:pointer;font-weight:650}.tab.active{background:var(--blue);color:#fff;border-color:var(--blue)}
+.panel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:19px;margin-bottom:16px;box-shadow:0 3px 12px #1b3b5510}.panel h2{font-size:17px;margin:0 0 4px;color:var(--navy)}.hint{color:var(--muted);font-size:12px;margin:0 0 15px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}.field{display:flex;flex-direction:column;gap:5px}.field label{font-size:11px;font-weight:750;color:#526779;letter-spacing:.45px}.field input,.field select{width:100%;border:1px solid #cbd7e0;border-radius:7px;padding:10px;background:#fff;color:var(--ink);font:inherit;min-height:39px}.field input:focus,.field select:focus{outline:2px solid #b5d8f2;border-color:var(--blue)}.fixed-value{border:1px solid #cbd7e0;border-radius:7px;padding:10px;background:#f1f5f8;color:#526779;min-height:39px}
+input[type=file]{padding:7px;background:#f9fbfd}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}.btn{border:0;border-radius:7px;padding:10px 15px;font-weight:700;cursor:pointer;background:var(--blue);color:#fff}.btn.secondary{background:#eaf1f6;color:var(--navy);border:1px solid var(--line)}.btn.green{background:var(--green)}.btn:disabled{opacity:.45;cursor:not-allowed}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.stat{background:#f7fafc;border:1px solid var(--line);border-radius:9px;padding:13px}.stat .n{font-size:22px;font-weight:750;color:var(--navy)}.stat .l{font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase}
+.notice{padding:11px 13px;border-radius:8px;background:#fff8e7;border:1px solid #f0d99c;color:#73591d;margin:12px 0;font-size:13px}.success{background:#eaf7f0;border-color:#b9e1cb;color:#176443}.error{background:#fff0f0;border-color:#edc0c0;color:#9b2929}
+.hidden{display:none!important}.chartwrap{height:360px;position:relative}.tablewrap{overflow:auto;max-height:420px;border:1px solid var(--line);border-radius:8px}table{border-collapse:collapse;width:100%;font-size:12px;white-space:nowrap}th,td{padding:8px 10px;border-bottom:1px solid #e8eef2;text-align:left}th{position:sticky;top:0;background:#edf4f8;color:#29465d;z-index:1}
+.small{font-size:11px;color:var(--muted)}.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.tag{display:inline-block;padding:3px 8px;border-radius:20px;background:#eaf3fa;color:#155b8d;font-size:11px;font-weight:700}
+
+.report-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.report-chart{height:210px;position:relative;border:1px solid #dce5ec;border-radius:7px;padding:5px;min-width:0}.report-chart h3{font-size:12px;margin:2px 4px 4px;color:#12304a}.report-chart canvas{width:100%!important;height:165px!important}.report-page-title{font-size:17px;color:#12304a;margin:0 0 10px}.report-note{font-size:10px;color:#526779}.print-only{display:none}.remark-box{min-height:90px;border:1px solid #9eacb8;border-radius:6px;padding:10px;white-space:pre-wrap}.report-actions{display:flex;gap:10px;justify-content:flex-end;margin:12px 0}#duplicateJourneyPanel,#duplicateStationPanel,#duplicateSignalPanel,#duplicateBftPanel,#duplicateStopChartsPanel,#duplicateMultiPanel,#duplicateSummaryPanel{display:none!important}.screen-complete-report{display:block!important;margin-top:20px;min-height:80px}.screen-complete-report:empty{display:none!important}.screen-complete-report .print-page{display:block!important}.screen-complete-report .print-page{position:relative;background:#fff;padding:16px;margin:14px 0;border:1px solid #dce5ec;border-radius:8px;min-height:260px;overflow:visible;box-shadow:0 2px 8px rgba(20,45,65,.06)}.print-page{position:relative;background:#fff;padding:14px;margin:12px 0;border:1px solid #dce5ec;min-height:260px}.print-page:after{content:none}.report-table{font-size:12px;white-space:normal}.report-table th,.report-table td{padding:4px 5px}.chart-pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}.chart-pair .report-chart{height:235px}.chart-pair .report-chart canvas{height:185px!important}
+@media print{
+ @page{size:A4 portrait;margin:9mm}
+ body{background:#fff!important;font-size:12px!important}
+ header,main>.tabs,#analysis> .panel:not(#results),#master,#help,#status,.report-actions,.screen-only{display:none!important}
+ main{max-width:none;margin:0;padding:0}
+ #analysis{display:block!important}#results{display:block!important}
+ .panel{box-shadow:none;border:0;padding:0;margin:0}
+ .panel:not(.print-visible){display:none!important}
+ #printReport{display:block!important}
+ .print-page{border:0!important;margin:0!important;padding:0!important;min-height:0!important;height:279mm!important;max-height:279mm!important;overflow:hidden!important;page-break-after:always;break-after:page;position:relative}
+ .print-page:last-child{page-break-after:auto;break-after:auto}
+ .report-page-title{font-size:14px!important;margin:0 0 5px}
+ .report-note{font-size:12px!important;margin:0 0 6px}
+ .report-table,.report-table th,.report-table td{font-size:12px!important;white-space:normal;line-height:1.15}
+ .report-table th,.report-table td{padding:2px 3px!important}
+ .report-chart{break-inside:avoid;min-width:0}
+ .report-chart h3{font-size:12px!important;margin:2px 3px 4px}
+ .journey-data{width:100%;table-layout:fixed;margin-bottom:5px}
+ .journey-data td{width:12.5%;padding:3px 3px!important;overflow-wrap:anywhere}
+ .journey-data td:nth-child(odd){font-weight:700;background:#f0f4f7}
+ .page-overview .journey-data{height:auto;min-height:0}
+ .page-overview .overview-chart{height:135mm!important;min-height:135mm!important;margin-top:3mm}
+ .page-overview .overview-chart canvas{height:125mm!important;max-height:125mm!important}
+ .page-signals{display:flex!important;flex-direction:column!important;gap:3mm}
+ .page-signals .signal-half{height:48%;overflow:hidden}
+ .page-signals .signal-table{font-size:12px!important;table-layout:fixed;width:100%}
+ .page-signals .signal-table th,.page-signals .signal-table td{font-size:12px!important;padding:1px 1.5px!important;line-height:1.05;overflow-wrap:anywhere}
+ .page-signals .brake-half{height:48%;overflow:hidden;display:flex;flex-direction:column}
+ .page-signals .brake-chart{height:calc(100% - 35px);flex:1}
+ .page-signals .brake-chart canvas{height:100%!important}
+ .stop-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+ .stop-grid .report-chart{height:115px!important;padding:3px}
+ .stop-grid .report-chart canvas{height:88px!important}
+ .multi-chart{height:190px!important}.multi-chart canvas{height:155px!important}
+ .remark-box{font-size:12px!important;min-height:45px!important;padding:5px}
+ .print-only{display:block!important}
+ .last-report-page:after{content:'DEVELOPED BY RAJEESH RAJ CLI KRCL';position:absolute;bottom:2mm;left:0;right:0;text-align:center;font-size:12px;letter-spacing:1.5px;color:rgba(70,90,110,.20);font-weight:700;pointer-events:none}
+}
+@media(max-width:850px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:520px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}h1{font-size:20px}.panel{padding:14px}.krlogo{width:58px;height:58px}.loco-card{width:86px;height:54px}.loco-strip{width:100%;justify-content:center}.brandblock{align-items:flex-start}}
+
+/* KRCL report page layout V3.2 */
+.page-overview .journey-data{height:25%;min-height:62px}
+.page-overview .overview-chart{height:calc(100% - 112px);min-height:380px}
+.page-overview .overview-chart canvas{height:calc(100% - 30px)!important}
+.page-signals{display:flex;flex-direction:column}
+.page-signals .signal-half{height:48%;overflow:hidden}
+.page-signals .brake-half{height:48%;overflow:hidden;display:flex;flex-direction:column}
+.page-signals .brake-chart{height:calc(100% - 35px);flex:1}
+.page-signals .brake-chart canvas{height:100%!important}
+.page-individual .stop-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));height:calc(100% - 45px);gap:8px}
+.page-individual .stop-grid .report-chart{height:100%;min-height:180px}
+.page-individual .stop-grid .report-chart canvas{height:calc(100% - 30px)!important}
+.page-comparison{display:flex;flex-direction:column;gap:10px}
+.page-comparison .multi-chart{height:calc((100% - 65px)/2);min-height:220px}
+.page-comparison .multi-chart canvas{height:calc(100% - 32px)!important}
+.irregularities-title{font-size:10px;color:#12304a;margin:8px 0 3px}
+.page-comparison .remark-box,.page-individual .remark-box{min-height:35px}
+@media print{
+ .print-page{height:279mm!important;max-height:279mm!important;min-height:279mm!important;box-sizing:border-box;padding:0!important;overflow:hidden!important}
+ .page-overview .journey-data{height:54mm!important;min-height:54mm!important}
+ .page-overview .overview-chart{height:205mm!important;min-height:205mm!important}
+ .page-overview .overview-chart canvas{height:190mm!important}
+ .page-signals{display:flex!important;flex-direction:column!important}
+ .page-signals .signal-half{height:125mm!important;overflow:hidden!important}
+ .page-signals .brake-half{height:125mm!important;overflow:hidden!important}
+ .page-signals .brake-chart{height:105mm!important;flex:none!important}
+ .page-signals .brake-chart canvas{height:95mm!important}
+ .page-individual .stop-grid{height:252mm!important;grid-template-rows:repeat(2,1fr)!important;gap:5mm!important}
+ .page-individual .stop-grid .report-chart{height:100%!important;min-height:0!important}
+ .page-individual .stop-grid .report-chart canvas{height:calc(100% - 25px)!important}
+ .page-comparison .multi-chart{height:112mm!important;min-height:0!important;margin-bottom:2mm}
+ .page-comparison .multi-chart canvas{height:96mm!important}
+ .page-comparison .remark-box,.page-individual .remark-box{min-height:22mm!important}
+ .page-signals .signal-table{font-size:6px!important}
+ .page-signals .signal-table th,.page-signals .signal-table td{padding:2px!important}
+}
+
+
+/* Stable chart sizing: prevent responsive canvas height feedback during analysis */
+.screen-stop-grid .report-chart,.screen-multi-grid .report-chart{position:relative;contain:layout paint}
+.screen-stop-grid canvas,.screen-multi-grid canvas{width:100%!important;height:220px!important}
+.screen-chart-page{box-sizing:border-box;min-height:0;overflow:hidden}
+.screen-stop-grid,.screen-multi-grid{height:540px;min-height:540px;max-height:540px;grid-template-rows:repeat(2,minmax(0,1fr));align-items:stretch}
+.screen-stop-grid .report-chart,.screen-multi-grid .report-chart{box-sizing:border-box;height:265px;min-height:0;max-height:265px;overflow:hidden;display:flex;flex-direction:column}
+.screen-stop-grid .report-chart canvas,.screen-multi-grid .report-chart canvas{display:block!important;position:relative;width:100%!important;height:220px!important;min-height:220px!important;max-height:220px!important;flex:0 0 220px}
+.screen-multi-grid .report-chart .report-note{flex:0 0 auto;font-size:9px;line-height:1.25;max-height:30px;overflow:hidden}
+/* Four charts per screen/print page for stopping and comparison sections */
+.screen-chart-page{background:#fff;border:1px solid #dce5ec;border-radius:8px;padding:12px;margin:12px 0;break-inside:avoid}
+.screen-chart-page>h3{margin:0 0 9px;color:#12304a;font-size:14px}
+.screen-stop-grid,.screen-multi-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:9px}
+.screen-stop-grid .report-chart{height:250px;min-width:0}
+.screen-stop-grid .report-chart canvas{height:205px!important}
+.screen-multi-grid .report-chart{height:250px;min-width:0}
+.screen-multi-grid .report-chart canvas{height:190px!important}
+.screen-multi-grid .report-chart h3,.screen-stop-grid .report-chart h3{font-size:11px}
+@media print{
+ .page-comparison{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-rows:repeat(2,minmax(0,1fr))!important;gap:3mm!important}
+ .page-comparison .multi-chart{height:119mm!important;min-height:0!important;margin:0!important;overflow:hidden!important}
+ .page-comparison .multi-chart canvas{height:99mm!important}
+ .page-comparison .irregularities-title,.page-comparison .remark-box,.page-comparison .print-only{grid-column:1/-1}
+ .page-individual .stop-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-rows:repeat(2,minmax(0,1fr))!important}
+}
+
+/* Explicit A4 paper sizing for every printed report page */
+@page {
+  size: 210mm 297mm;
+  margin: 9mm;
+}
+@media print {
+  html, body {
+    width: 192mm !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  #printReport {
+    width: 192mm !important;
+    max-width: 192mm !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  #printReport .print-page {
+    width: 192mm !important;
+    height: 279mm !important;
+    min-height: 279mm !important;
+    max-height: 279mm !important;
+    box-sizing: border-box !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    page-break-after: always !important;
+    break-after: page !important;
+  }
+  #printReport .print-page:last-child {
+    page-break-after: auto !important;
+    break-after: auto !important;
+  }
+}
+
+/* V3.5: fixed four-chart A4 layout and departure-station exclusion */
+.screen-stop-grid,.screen-multi-grid{
+ display:grid!important;
+ grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ grid-template-rows:repeat(2,minmax(0,1fr))!important;
+}
+.screen-stop-page,.screen-multi-page{break-after:page;page-break-after:always}
+@page{size:A4 portrait;margin:9mm}
+@media print{
+ html,body{width:192mm!important;margin:0!important;padding:0!important}
+ #printReport{width:192mm!important;max-width:192mm!important;margin:0!important;padding:0!important}
+ #printReport .print-page{
+  width:192mm!important;height:279mm!important;min-height:279mm!important;
+  max-height:279mm!important;box-sizing:border-box!important;
+  margin:0!important;padding:0!important;overflow:hidden!important;
+  break-after:page!important;page-break-after:always!important;
+ }
+ #printReport .print-page:last-child{break-after:auto!important;page-break-after:auto!important}
+ .page-individual .stop-grid{
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  grid-template-rows:repeat(2,minmax(0,1fr))!important;
+  height:252mm!important;gap:5mm!important;
+ }
+ .page-individual .stop-grid .report-chart{
+  height:100%!important;min-height:0!important;overflow:hidden!important;
+ }
+ .page-individual .stop-grid .report-chart canvas{height:calc(100% - 25px)!important}
+ .page-comparison{
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  grid-template-rows:repeat(2,minmax(0,1fr))!important;
+  height:252mm!important;gap:5mm!important;align-content:stretch!important;
+ }
+ .page-comparison .multi-chart{
+  height:100%!important;min-height:0!important;margin:0!important;overflow:hidden!important;
+ }
+ .page-comparison .multi-chart canvas{height:calc(100% - 30px)!important}
+}
+
+/* V3.6 bounded chart sizing: four charts on one A4 sheet */
+.screen-stop-page,.screen-multi-page{
+ width:100%;height:980px;max-height:980px;box-sizing:border-box;
+ overflow:hidden;break-after:page;page-break-after:always;
+}
+.screen-stop-grid,.screen-multi-grid{
+ height:930px;max-height:930px;min-height:0;
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ grid-template-rows:repeat(2,minmax(0,1fr))!important;gap:10px;
+}
+.screen-stop-grid .report-chart,.screen-multi-grid .report-chart{
+ position:relative;height:100%!important;min-height:0!important;
+ max-height:100%;overflow:hidden;box-sizing:border-box;
+}
+.screen-stop-grid .report-chart canvas,.screen-multi-grid .report-chart canvas{
+ display:block;width:100%!important;height:calc(100% - 30px)!important;
+ max-height:100%;min-height:0;
+}
+@page{size:A4 portrait;margin:9mm}
+@media print{
+ html,body{width:192mm!important;margin:0!important;padding:0!important}
+ #printReport{width:192mm!important;max-width:192mm!important;margin:0!important;padding:0!important}
+ #printReport .print-page{
+  width:192mm!important;height:279mm!important;min-height:279mm!important;
+  max-height:279mm!important;box-sizing:border-box!important;
+  margin:0!important;padding:0!important;overflow:hidden!important;
+  break-after:page!important;page-break-after:always!important;
+ }
+ #printReport .print-page:last-child{break-after:auto!important;page-break-after:auto!important}
+ .page-individual .stop-grid,.page-comparison{
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  grid-template-rows:repeat(2,minmax(0,1fr))!important;
+  width:100%!important;height:252mm!important;max-height:252mm!important;
+  min-height:0!important;gap:4mm!important;overflow:hidden!important;
+ }
+ .page-individual .stop-grid .report-chart,.page-comparison .multi-chart{
+  height:100%!important;min-height:0!important;max-height:100%!important;
+  margin:0!important;overflow:hidden!important;box-sizing:border-box!important;
+ }
+ .page-individual .stop-grid .report-chart canvas,.page-comparison .multi-chart canvas{
+  display:block;width:100%!important;height:calc(100% - 28px)!important;
+  max-height:100%!important;min-height:0!important;
+ }
+ .page-comparison .irregularities-title,.page-comparison .remark-box,.page-comparison .print-only{grid-column:1/-1}
+}
+
+/* V3.7: hard limits for every chart axis and chart drawing area */
+.chart-container,.chart-wrap,.report-chart,.overview-chart,.signal-half,.brake-chart,
+#stopChartsScreen .report-chart,#multiChartsScreen .report-chart{
+  min-height:0!important;max-height:100%!important;box-sizing:border-box!important;
+}
+#stopChartsScreen .report-chart,#multiChartsScreen .report-chart{
+  height:100%!important;overflow:hidden!important;position:relative!important;
+}
+#stopChartsScreen canvas,#multiChartsScreen canvas{
+  display:block!important;width:100%!important;height:calc(100% - 30px)!important;
+  max-height:100%!important;
+}
+#bftBptChart{max-height:420px!important}
+@media screen{
+  #stopChartsScreen .screen-stop-page,#multiChartsScreen .screen-multi-page{
+    height:900px!important;max-height:900px!important;overflow:hidden!important;
+  }
+  #stopChartsScreen .screen-stop-grid,#multiChartsScreen .screen-multi-grid{
+    height:850px!important;max-height:850px!important;min-height:0!important;
+  }
+}
+@media print{
+  #printReport .print-page{overflow:hidden!important;max-height:279mm!important}
+  #printReport canvas{max-height:100%!important}
+  #printReport .page-individual .report-chart,
+  #printReport .page-comparison .multi-chart{
+    height:100%!important;min-height:0!important;max-height:100%!important;
+    overflow:hidden!important;position:relative!important;
+  }
+  #printReport .page-individual canvas,
+  #printReport .page-comparison canvas{
+    display:block!important;width:100%!important;height:calc(100% - 28px)!important;
+    max-height:100%!important;
+  }
+}
+
+
+/* V3.8: match the supplied reference image — four compact charts, 2 × 2 */
+@media screen{
+  #stopChartsScreen .screen-stop-page,
+  #multiChartsScreen .screen-multi-page{
+    width:100%!important;
+    height:740px!important;
+    max-height:740px!important;
+    min-height:740px!important;
+    padding:14px 16px!important;
+    margin:10px 0 14px!important;
+    box-sizing:border-box!important;
+    overflow:hidden!important;
+  }
+  #stopChartsScreen .screen-stop-page>h3,
+  #multiChartsScreen .screen-multi-page>h3{
+    height:32px!important;
+    line-height:24px!important;
+    margin:0 0 10px!important;
+    font-size:18px!important;
+  }
+  #stopChartsScreen .screen-stop-grid,
+  #multiChartsScreen .screen-multi-grid{
+    height:660px!important;
+    max-height:660px!important;
+    min-height:660px!important;
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    grid-template-rows:repeat(2,minmax(0,1fr))!important;
+    gap:10px!important;
+  }
+  #stopChartsScreen .screen-stop-grid .report-chart,
+  #multiChartsScreen .screen-multi-grid .report-chart{
+    height:100%!important;
+    min-height:0!important;
+    max-height:100%!important;
+    padding:10px 12px!important;
+    border:1px solid #d7e1ea!important;
+    border-radius:10px!important;
+    overflow:hidden!important;
+    box-sizing:border-box!important;
+  }
+  #stopChartsScreen .screen-stop-grid .report-chart h3,
+  #multiChartsScreen .screen-multi-grid .report-chart h3{
+    height:24px!important;
+    line-height:22px!important;
+    margin:0 0 5px!important;
+    font-size:15px!important;
+  }
+  #stopChartsScreen .screen-stop-grid .report-chart canvas,
+  #multiChartsScreen .screen-multi-grid .report-chart canvas{
+    width:100%!important;
+    height:calc(100% - 30px)!important;
+    max-height:calc(100% - 30px)!important;
+    min-height:0!important;
+  }
+}
+
+
+/* V3.9: constrain the remaining report sections to exactly one A4 page each */
+@media screen{
+  #printReport .page-overview,
+  #printReport .page-signals{
+    height:1050px!important;
+    min-height:1050px!important;
+    max-height:1050px!important;
+    box-sizing:border-box!important;
+    overflow:hidden!important;
+    position:relative!important;
+  }
+  #printReport .page-overview .report-page-title,
+  #printReport .page-signals .report-page-title{
+    margin:0 0 3px!important;
+    font-size:16px!important;
+    line-height:21px!important;
+  }
+  #printReport .page-overview .report-note,
+  #printReport .page-signals .report-note{
+    margin:0 0 8px!important;
+    line-height:14px!important;
+  }
+  #printReport .page-overview .journey-data{
+    height:170px!important;
+    min-height:170px!important;
+    max-height:170px!important;
+    margin:0 0 8px!important;
+    overflow:hidden!important;
+  }
+  #printReport .page-overview .overview-chart{
+    height:calc(100% - 225px)!important;
+    min-height:0!important;
+    max-height:calc(100% - 225px)!important;
+    overflow:hidden!important;
+    position:relative!important;
+  }
+  #printReport .page-overview .overview-chart canvas{
+    width:100%!important;height:calc(100% - 28px)!important;max-height:100%!important;
+  }
+  #printReport .page-signals{
+    display:flex!important;flex-direction:column!important;gap:8px!important;
+  }
+  #printReport .page-signals .signal-half{
+    flex:0 0 48%!important;height:48%!important;min-height:0!important;
+    max-height:48%!important;overflow:hidden!important;
+  }
+  #printReport .page-signals .signal-table{
+    width:100%!important;font-size:7px!important;table-layout:fixed!important;
+    white-space:normal!important;
+  }
+  #printReport .page-signals .signal-table th,
+  #printReport .page-signals .signal-table td{
+    padding:3px 2px!important;line-height:1.15!important;
+    overflow-wrap:anywhere!important;
+  }
+  #printReport .page-signals .brake-half{
+    flex:0 0 48%!important;height:48%!important;min-height:0!important;
+    max-height:48%!important;overflow:hidden!important;
+  }
+  #printReport .page-signals .brake-chart{
+    flex:0 0 68%!important;height:68%!important;min-height:0!important;
+    max-height:68%!important;overflow:hidden!important;
+  }
+  #printReport .page-signals .brake-chart canvas{
+    width:100%!important;height:calc(100% - 8px)!important;max-height:100%!important;
+  }
+  #printReport .page-signals .brake-table{
+    font-size:8px!important;width:100%!important;
+  }
+  #printReport .page-signals .brake-table th,
+  #printReport .page-signals .brake-table td{padding:3px 5px!important}
+}
+@page{size:A4 portrait;margin:9mm}
+@media print{
+  html,body{width:192mm!important;margin:0!important;padding:0!important}
+  #printReport{width:192mm!important;max-width:192mm!important;margin:0!important;padding:0!important}
+  #printReport .page-overview,
+  #printReport .page-signals{
+    width:192mm!important;height:279mm!important;min-height:279mm!important;
+    max-height:279mm!important;padding:0!important;margin:0!important;
+    box-sizing:border-box!important;overflow:hidden!important;
+    break-after:page!important;page-break-after:always!important;
+  }
+  #printReport .page-overview .report-page-title,
+  #printReport .page-signals .report-page-title{
+    font-size:12px!important;line-height:14px!important;margin:0 0 2mm!important;
+  }
+  #printReport .page-overview .report-note,
+  #printReport .page-signals .report-note{
+    font-size:7px!important;line-height:9px!important;margin:0 0 3mm!important;
+  }
+  #printReport .page-overview .journey-data{
+    height:43mm!important;min-height:43mm!important;max-height:43mm!important;
+    margin:0 0 3mm!important;overflow:hidden!important;
+  }
+  #printReport .page-overview .journey-data td{
+    padding:2mm 1.5mm!important;font-size:7px!important;line-height:1.1!important;
+  }
+  #printReport .page-overview .overview-chart{
+    height:220mm!important;min-height:0!important;max-height:220mm!important;
+    overflow:hidden!important;position:relative!important;
+  }
+  #printReport .page-overview .overview-chart canvas{
+    width:100%!important;height:210mm!important;max-height:210mm!important;
+  }
+  #printReport .page-signals{
+    display:flex!important;flex-direction:column!important;gap:3mm!important;
+  }
+  #printReport .page-signals .signal-half{
+    flex:0 0 119mm!important;height:119mm!important;min-height:0!important;
+    max-height:119mm!important;overflow:hidden!important;
+  }
+  #printReport .page-signals .signal-table{
+    width:100%!important;table-layout:fixed!important;font-size:6px!important;
+    white-space:normal!important;
+  }
+  #printReport .page-signals .signal-table th,
+  #printReport .page-signals .signal-table td{
+    padding:1.2mm .6mm!important;line-height:1.1!important;
+    overflow-wrap:anywhere!important;
+  }
+  #printReport .page-signals .brake-half{
+    flex:0 0 119mm!important;height:119mm!important;min-height:0!important;
+    max-height:119mm!important;overflow:hidden!important;
+  }
+  #printReport .page-signals .brake-half>h3{
+    font-size:10px!important;line-height:12px!important;margin:0 0 2mm!important;
+  }
+  #printReport .page-signals .brake-chart{
+    flex:none!important;height:86mm!important;min-height:0!important;
+    max-height:86mm!important;overflow:hidden!important;
+  }
+  #printReport .page-signals .brake-chart canvas{
+    width:100%!important;height:80mm!important;max-height:80mm!important;
+  }
+  #printReport .page-signals .brake-table{
+    width:100%!important;font-size:7px!important;margin-top:2mm!important;
+  }
+  #printReport .page-signals .brake-table th,
+  #printReport .page-signals .brake-table td{padding:1.2mm 2mm!important}
+}
+
+
+/* V3.10 — explicit fixed chart cards and responsive canvas sizing */
+.screen-chart-page{
+  display:block!important;
+  width:100%!important;
+  height:760px!important;
+  min-height:760px!important;
+  max-height:760px!important;
+  box-sizing:border-box!important;
+  padding:14px 16px!important;
+  margin:12px 0!important;
+  overflow:hidden!important;
+  break-after:page!important;
+  page-break-after:always!important;
+}
+.screen-chart-page>h3{
+  height:30px!important;
+  min-height:30px!important;
+  margin:0 0 10px!important;
+  line-height:24px!important;
+  font-size:18px!important;
+}
+.screen-stop-grid,.screen-multi-grid{
+  display:grid!important;
+  width:100%!important;
+  height:690px!important;
+  min-height:690px!important;
+  max-height:690px!important;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+  grid-template-rows:minmax(0,1fr) minmax(0,1fr)!important;
+  gap:10px!important;
+  align-items:stretch!important;
+  box-sizing:border-box!important;
+}
+.screen-stop-grid>.report-chart,.screen-multi-grid>.report-chart{
+  display:flex!important;
+  flex-direction:column!important;
+  width:100%!important;
+  height:100%!important;
+  min-width:0!important;
+  min-height:0!important;
+  max-height:100%!important;
+  padding:10px 12px!important;
+  margin:0!important;
+  border:1px solid #d7e1ea!important;
+  border-radius:9px!important;
+  box-sizing:border-box!important;
+  overflow:hidden!important;
+}
+.screen-stop-grid>.report-chart>h3,.screen-multi-grid>.report-chart>h3{
+  flex:0 0 auto!important;
+  height:auto!important;
+  min-height:22px!important;
+  margin:0 0 5px!important;
+  font-size:15px!important;
+  line-height:20px!important;
+  white-space:normal!important;
+}
+.screen-stop-grid>.report-chart>canvas,.screen-multi-grid>.report-chart>canvas{
+  display:block!important;
+  flex:1 1 0!important;
+  width:100%!important;
+  height:0!important;
+  min-height:0!important;
+  max-height:100%!important;
+}
+.screen-multi-grid>.report-chart>.report-note{
+  flex:0 0 auto!important;
+  max-height:28px!important;
+  margin:3px 0 0!important;
+  overflow:hidden!important;
+  font-size:9px!important;
+  line-height:12px!important;
+}
+@media print{
+  #printReport .page-individual,
+  #printReport .page-comparison{
+    display:block!important;
+    width:192mm!important;
+    height:279mm!important;
+    min-height:279mm!important;
+    max-height:279mm!important;
+    padding:0!important;
+    margin:0!important;
+    box-sizing:border-box!important;
+    overflow:hidden!important;
+    position:relative!important;
+    break-after:page!important;
+    page-break-after:always!important;
+  }
+  #printReport .page-individual>.report-page-title,
+  #printReport .page-comparison>.report-page-title{
+    height:7mm!important;
+    margin:0 0 1mm!important;
+    font-size:12px!important;
+    line-height:6mm!important;
+  }
+  #printReport .page-individual>.report-note,
+  #printReport .page-comparison>.report-note{
+    height:5mm!important;
+    margin:0 0 2mm!important;
+    font-size:7px!important;
+    line-height:4mm!important;
+  }
+  #printReport .page-individual .stop-grid,
+  #printReport .page-comparison{
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+    grid-template-rows:minmax(0,1fr) minmax(0,1fr)!important;
+    gap:4mm!important;
+    width:192mm!important;
+    height:258mm!important;
+    min-height:258mm!important;
+    max-height:258mm!important;
+    box-sizing:border-box!important;
+    overflow:hidden!important;
+    align-items:stretch!important;
+  }
+  #printReport .page-individual .stop-grid{
+    margin:0!important;
+    padding:0!important;
+  }
+  #printReport .page-individual .stop-grid>.report-chart,
+  #printReport .page-comparison>.multi-chart{
+    display:flex!important;
+    flex-direction:column!important;
+    width:100%!important;
+    height:100%!important;
+    min-width:0!important;
+    min-height:0!important;
+    max-height:100%!important;
+    padding:2mm!important;
+    margin:0!important;
+    box-sizing:border-box!important;
+    overflow:hidden!important;
+    border:0.3mm solid #d7e1ea!important;
+    border-radius:2mm!important;
+  }
+  #printReport .page-individual .stop-grid>.report-chart>h3,
+  #printReport .page-comparison>.multi-chart>h3{
+    flex:0 0 auto!important;
+    height:7mm!important;
+    min-height:7mm!important;
+    margin:0 0 1mm!important;
+    font-size:9px!important;
+    line-height:4mm!important;
+  }
+  #printReport .page-individual .stop-grid>.report-chart>canvas,
+  #printReport .page-comparison>.multi-chart>canvas{
+    display:block!important;
+    flex:1 1 0!important;
+    width:100%!important;
+    height:0!important;
+    min-height:0!important;
+    max-height:100%!important;
+  }
+  #printReport .page-comparison>.multi-chart>.report-note{
+    flex:0 0 auto!important;
+    height:8mm!important;
+    max-height:8mm!important;
+    margin:1mm 0 0!important;
+    overflow:hidden!important;
+    font-size:6px!important;
+    line-height:3mm!important;
+  }
+  #printReport .page-comparison>.irregularities-title,
+  #printReport .page-comparison>.remark-box,
+  #printReport .page-comparison>p.print-only{
+    display:none!important;
+  }
+}
+
+
+/* V3.11: keep all speed chart Y axes within 0–130 km/h */
+
+
+/* V3.17 — print report mirrors the on-screen analysis cards */
+@media print{
+  #printReport .page-overview,
+  #printReport .page-signals{
+    width:192mm!important;height:279mm!important;min-height:279mm!important;
+    max-height:279mm!important;padding:0!important;margin:0!important;
+    box-sizing:border-box!important;overflow:hidden!important;
+    break-after:page!important;page-break-after:always!important;
+    background:#fff!important;
+  }
+  #printReport .page-overview>.report-page-title,
+  #printReport .page-signals>.report-page-title{display:none!important}
+  #printReport .page-overview>.report-note,
+  #printReport .page-signals>.report-note{
+    font-size:9px!important;line-height:12px!important;margin:0 0 3mm!important;
+    color:#526477!important;
+  }
+  #printReport .page-overview .journey-data{
+    width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;
+    table-layout:fixed!important;margin:0 0 4mm!important;border-collapse:collapse!important;
+  }
+  #printReport .page-overview .journey-data td{
+    width:8.333%!important;padding:3mm 1.5mm!important;font-size:9px!important;
+    line-height:1.25!important;border-bottom:1px solid #d9e2ec!important;
+    vertical-align:middle!important;overflow-wrap:anywhere!important;
+  }
+  #printReport .page-overview .journey-data td.journey-label{
+    font-weight:700!important;color:#24445f!important;background:#f2f6fa!important;
+  }
+  #printReport .page-overview .journey-data td.journey-value{font-weight:500!important}
+  #printReport .page-overview .overview-chart{
+    width:100%!important;height:226mm!important;min-height:0!important;max-height:226mm!important;
+    padding:3mm!important;margin:0!important;border:1px solid #d7e1ea!important;
+    border-radius:3mm!important;box-sizing:border-box!important;overflow:hidden!important;
+    position:relative!important;background:#fff!important;
+  }
+  #printReport .page-overview .overview-chart h3{
+    font-size:12px!important;line-height:15px!important;margin:0 0 2mm!important;
+  }
+  #printReport .page-overview .overview-chart canvas{
+    width:100%!important;height:215mm!important;max-height:215mm!important;
+  }
+  #printReport .page-signals{display:flex!important;flex-direction:column!important;gap:4mm!important}
+  #printReport .page-signals .signal-half{
+    flex:0 0 auto!important;height:auto!important;min-height:0!important;max-height:none!important;
+    overflow:visible!important;display:flex!important;flex-direction:column!important;gap:2mm!important;
+  }
+  #printReport .page-signals .signal-table{
+    width:100%!important;table-layout:fixed!important;border-collapse:collapse!important;
+    font-size:9px!important;white-space:normal!important;margin:0!important;
+  }
+  #printReport .page-signals .signal-table th,
+  #printReport .page-signals .signal-table td{
+    padding:2.3mm 1.4mm!important;line-height:1.2!important;
+    border:1px solid #dce4ec!important;overflow-wrap:anywhere!important;
+  }
+  #printReport .page-signals .signal-table th{
+    background:#edf3f8!important;color:#183b59!important;font-weight:700!important;
+  }
+  #printReport .page-signals .brake-half{
+    flex:0 0 auto!important;height:145mm!important;min-height:0!important;max-height:145mm!important;
+    overflow:hidden!important;padding:3mm!important;border:1px solid #d7e1ea!important;
+    border-radius:3mm!important;box-sizing:border-box!important;
+  }
+  #printReport .page-signals .brake-half>h3{font-size:12px!important;line-height:15px!important;margin:0 0 2mm!important}
+  #printReport .page-signals .brake-chart{height:105mm!important;min-height:0!important;max-height:105mm!important}
+  #printReport .page-signals .brake-chart canvas{width:100%!important;height:98mm!important;max-height:98mm!important}
+  #printReport .page-signals .brake-table{width:100%!important;font-size:9px!important;margin-top:2mm!important}
+  #printReport .page-signals .brake-table th,
+  #printReport .page-signals .brake-table td{padding:2mm!important}
+}
+
+
+
+/* V3.19 — print the actual Analysis UI panels */
+@media print{
+ @page{size:A4 portrait;margin:9mm}
+ html,body{width:auto!important;margin:0!important;padding:0!important;background:#fff!important;color:#17324b!important}
+ body *{visibility:visible!important}
+ header,.tabs,#master,#help,
+ #analysis>.panel:nth-of-type(1),#analysis>.panel:nth-of-type(2),
+ #results,#printReport,.report-actions,#downloadBtn{display:none!important}
+ #analysis{display:block!important;margin:0!important;padding:0!important}
+ #analysis>.panel{display:block!important;visibility:visible!important;width:100%!important;
+   box-sizing:border-box!important;background:#fff!important;color:#17324b!important;
+   box-shadow:none!important;border:1px solid #d6e0e8!important;border-radius:2mm!important;
+   padding:4mm!important;margin:0 0 5mm!important;overflow:visible!important;
+   break-inside:auto!important;page-break-inside:auto!important}
+ #analysis>.panel h2{font-size:13px!important;font-weight:800!important;color:#123b5a!important}
+ #analysis>.panel .hint,#analysis>.panel .small{font-size:9px!important}
+ #duplicateJourneyPanel{break-inside:avoid!important;page-break-inside:avoid!important}
+ #duplicateJourneyPanel table{width:100%!important;font-size:10px!important}
+ #duplicateJourneyPanel th,#duplicateJourneyPanel td{padding:2.5mm!important}
+ #duplicateStationPanel{break-inside:auto!important}
+ #duplicateStationPanel .chartwrap{height:112mm!important;min-height:112mm!important;max-height:112mm!important;
+   margin:2mm 0!important;padding:2mm!important;border:1px solid #d9e2eb!important;border-radius:2mm!important;
+   box-sizing:border-box!important;break-inside:avoid!important;page-break-inside:avoid!important}
+ #duplicateStationPanel .chartwrap h3{font-size:12px!important;font-weight:800!important}
+ #duplicateStationPanel canvas{display:block!important;width:100%!important;height:100mm!important;max-height:100mm!important}
+ #duplicateStationPanel .second-half-profile{break-before:page!important;page-break-before:always!important}
+ #duplicateSignalPanel{break-before:page!important;page-break-before:always!important}
+ #duplicateSignalPanel .tablewrap{overflow:visible!important}
+ #duplicateSignalPanel table{width:100%!important;min-width:0!important;table-layout:auto!important;font-size:10px!important}
+ #duplicateSignalPanel th,#duplicateSignalPanel td{font-size:10px!important;padding:3mm 2mm!important;line-height:1.25!important;white-space:normal!important}
+ #duplicateSignalPanel th{background:#edf3f8!important}
+ #duplicateBftPanel{break-before:page!important;page-break-before:always!important;break-inside:avoid!important}
+ #duplicateBftPanel .chartwrap{height:100mm!important;min-height:100mm!important}
+ #duplicateBftPanel canvas{width:100%!important;height:92mm!important}
+ #duplicateMultiPanel,#duplicateStopChartsPanel{break-before:page!important;page-break-before:always!important}
+ #duplicateMultiPanel .screen-multi-page,#duplicateStopChartsPanel .screen-stop-page{break-inside:avoid!important;page-break-inside:avoid!important}
+ #duplicateMultiPanel .report-chart{height:105mm!important;break-inside:avoid!important}
+ #duplicateMultiPanel canvas{width:100%!important;height:85mm!important}
+ #duplicateStopChartsPanel .screen-stop-grid{display:grid!important;grid-template-columns:1fr 1fr!important;gap:4mm!important}
+ #duplicateStopChartsPanel .report-chart{height:112mm!important;break-inside:avoid!important}
+ #duplicateStopChartsPanel canvas{width:100%!important;height:90mm!important}
+ #duplicateStopChartsPanel .screen-stop-page{break-after:page!important;page-break-after:always!important}
+ #irregularitiesPanel{break-before:page!important;page-break-before:always!important;position:relative!important}
+ #irregularitiesPanel:after{content:"DEVELOPED BY RAJEESH RAJ CLI KRCL";display:block;text-align:center;
+   font-size:12px;font-weight:800;letter-spacing:1.5px;color:rgba(70,90,110,.38);padding-top:8mm}
+ input,select,textarea,button{print-color-adjust:exact}
+}
+
+
+
+/* V3.22 — Print the complete visible Analysis screen as shown in the browser */
+@media print{
+ @page{size:A4 portrait;margin:8mm}
+ html,body{width:100%!important;max-width:none!important;margin:0!important;padding:0!important;
+   background:#f3f7fb!important;color:#17324b!important;print-color-adjust:exact!important;
+   -webkit-print-color-adjust:exact!important}
+ body.ui-print-mode *{visibility:visible!important}
+ /* Keep the same screen sequence: header, tabs, upload, journey inputs, report status, charts and tables. */
+ body.ui-print-mode header{display:block!important;position:static!important;width:100%!important;
+   background:#123f5c!important;color:#fff!important;box-shadow:none!important;
+   break-inside:avoid!important;page-break-inside:avoid!important}
+ body.ui-print-mode main{display:block!important;width:100%!important;max-width:none!important;
+   margin:0!important;padding:0!important}
+ body.ui-print-mode .tabs{display:flex!important;visibility:visible!important}
+ body.ui-print-mode #analysis{display:block!important;visibility:visible!important;width:100%!important}
+ body.ui-print-mode #analysis>.panel{display:block!important;visibility:visible!important;
+   width:100%!important;box-sizing:border-box!important;margin:0 0 4mm!important;padding:4mm!important;
+   border:1px solid #d6e0e8!important;border-radius:2mm!important;background:#fff!important;
+   box-shadow:0 1px 4px rgba(20,50,75,.08)!important;overflow:visible!important;
+   break-inside:auto!important;page-break-inside:auto!important}
+ /* The report summary wrapper has a hidden class in the live UI; reveal it for printing. */
+ body.ui-print-mode #results,
+ body.ui-print-mode #results.hidden{display:block!important;visibility:visible!important;
+   height:auto!important;max-height:none!important;overflow:visible!important}
+ body.ui-print-mode #results>.panel{display:block!important;visibility:visible!important}
+ /* Hide only unrelated screens and the obsolete generated-report container. */
+ body.ui-print-mode #master,body.ui-print-mode #help,
+ body.ui-print-mode #printReport,body.ui-print-mode .report-actions,
+ body.ui-print-mode #downloadBtn{display:none!important}
+ /* Keep the upload and journey input panels because they are part of the requested screenshot. */
+ body.ui-print-mode #status{display:block!important;visibility:visible!important}
+ body.ui-print-mode .panel h2{font-size:13px!important;font-weight:800!important;color:#123b5a!important}
+ body.ui-print-mode .hint,body.ui-print-mode .small{font-size:9px!important}
+ body.ui-print-mode input,body.ui-print-mode select,body.ui-print-mode textarea{
+   color:#17324b!important;background:#fff!important;border:1px solid #cbd8e3!important;
+   print-color-adjust:exact!important;-webkit-print-color-adjust:exact!important}
+ body.ui-print-mode button{print-color-adjust:exact!important;-webkit-print-color-adjust:exact!important}
+ /* Journey details and home-signal table should remain readable. */
+ body.ui-print-mode #journeyDetailsTable,
+ body.ui-print-mode #signalTable{width:100%!important;table-layout:auto!important}
+ body.ui-print-mode #signalTable th,body.ui-print-mode #signalTable td{
+   font-size:9px!important;padding:2.2mm 1.5mm!important;line-height:1.2!important;white-space:normal!important}
+ body.ui-print-mode #duplicateSignalPanel .tablewrap{overflow:visible!important}
+ /* Charts flow naturally over pages instead of being clipped into the old fixed-page report. */
+ body.ui-print-mode .chartwrap,body.ui-print-mode .report-chart,
+ body.ui-print-mode .multi-chart{break-inside:avoid!important;page-break-inside:avoid!important;
+   overflow:visible!important}
+ body.ui-print-mode #duplicateStationPanel .chartwrap{height:105mm!important;min-height:105mm!important;
+   max-height:105mm!important;margin:2mm 0!important}
+ body.ui-print-mode #duplicateStationPanel canvas{width:100%!important;height:94mm!important}
+ body.ui-print-mode #duplicateStationPanel .second-half-profile{break-before:page!important;page-break-before:always!important}
+ body.ui-print-mode #duplicateMultiPanel .report-chart,
+ body.ui-print-mode #duplicateStopChartsPanel .report-chart{height:100mm!important;min-height:100mm!important}
+ body.ui-print-mode #duplicateMultiPanel canvas,
+ body.ui-print-mode #duplicateStopChartsPanel canvas{width:100%!important;height:85mm!important}
+ body.ui-print-mode #duplicateStopChartsPanel .screen-stop-grid,
+ body.ui-print-mode #duplicateMultiPanel .screen-multi-grid{display:grid!important;
+   grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:4mm!important}
+ body.ui-print-mode #irregularitiesPanel{break-before:page!important;page-break-before:always!important}
+ body.ui-print-mode #irregularitiesPanel:after{content:"DEVELOPED BY RAJEESH RAJ CLI KRCL";
+   display:block;text-align:center;font-size:12px;font-weight:800;letter-spacing:1.5px;
+   color:rgba(70,90,110,.38);padding-top:8mm}
+}
+
+
+
+/* V3.24 FINAL — print ONLY the complete generated report, no application UI */
+@media print {
+ @page { size:A4 portrait; margin:9mm; }
+ html,body { margin:0!important; padding:0!important; width:auto!important; background:#fff!important; color:#17324b!important; }
+ body.report-only-print * { visibility:hidden!important; }
+ body.report-only-print #results,
+ body.report-only-print #printReport,
+ body.report-only-print #printReport * { visibility:visible!important; }
+ body.report-only-print header,
+ body.report-only-print nav,
+ body.report-only-print .tabs,
+ body.report-only-print #analysis>.panel,
+ body.report-only-print #analysis>.panel *,
+ body.report-only-print #master,
+ body.report-only-print #help,
+ body.report-only-print #status,
+ body.report-only-print #duplicateJourneyPanel,
+ body.report-only-print #duplicateStationPanel,
+ body.report-only-print #duplicateSignalPanel,
+ body.report-only-print #duplicateBftPanel,
+ body.report-only-print #duplicateMultiPanel,
+ body.report-only-print #duplicateStopChartsPanel,
+ body.report-only-print #duplicateSummaryPanel,
+ body.report-only-print #irregularitiesPanel,
+ body.report-only-print .report-actions,
+ body.report-only-print #downloadBtn { display:none!important; }
+ body.report-only-print #analysis,
+ body.report-only-print #results {
+   display:block!important; position:static!important; visibility:visible!important;
+   width:100%!important; height:auto!important; max-height:none!important;
+   margin:0!important; padding:0!important; overflow:visible!important;
+   background:#fff!important; border:0!important; box-shadow:none!important;
+ }
+ body.report-only-print #printReport {
+   display:block!important; position:static!important; visibility:visible!important;
+   width:100%!important; height:auto!important; max-height:none!important;
+   margin:0!important; padding:0!important; overflow:visible!important;
+   background:#fff!important; border:0!important; box-shadow:none!important;
+ }
+ body.report-only-print #printReport .report-note { font-size:9px!important; color:#526779!important; }
+ body.report-only-print #printReport .print-page {
+   display:block!important; position:relative!important; visibility:visible!important;
+   width:100%!important; height:auto!important; min-height:0!important;
+   max-height:none!important; box-sizing:border-box!important;
+   margin:0!important; padding:3mm 0 5mm!important;
+   overflow:visible!important; background:#fff!important;
+   border:0!important; border-radius:0!important; box-shadow:none!important;
+   break-after:page!important; page-break-after:always!important;
+   break-inside:auto!important; page-break-inside:auto!important;
+ }
+ body.report-only-print #printReport .print-page:last-of-type {
+   break-after:auto!important; page-break-after:auto!important;
+ }
+ body.report-only-print #printReport .report-page-title {
+   font-size:15px!important; font-weight:800!important; margin:0 0 2mm!important;
+ }
+ body.report-only-print #printReport .report-table {
+   width:100%!important; border-collapse:collapse!important; font-size:9px!important;
+   white-space:normal!important; table-layout:fixed!important;
+ }
+ body.report-only-print #printReport .report-table th,
+ body.report-only-print #printReport .report-table td {
+   padding:2mm 1.5mm!important; border:1px solid #cbd7e0!important;
+   white-space:normal!important; overflow-wrap:anywhere!important;
+ }
+ body.report-only-print #printReport .report-chart {
+   position:relative!important; width:100%!important; height:115mm!important;
+   min-height:0!important; max-height:none!important; box-sizing:border-box!important;
+   overflow:visible!important; break-inside:avoid!important; page-break-inside:avoid!important;
+   margin:2mm 0!important; padding:2mm!important; border:1px solid #dce5ec!important;
+ }
+ body.report-only-print #printReport .report-chart canvas {
+   display:block!important; width:100%!important; height:100mm!important;
+   max-height:100mm!important;
+ }
+ body.report-only-print #printReport .overview-chart { height:215mm!important; }
+ body.report-only-print #printReport .overview-chart canvas { height:195mm!important; }
+ body.report-only-print #printReport .signal-half { margin:2mm 0 5mm!important; }
+ body.report-only-print #printReport .signal-table { margin:0 0 2mm!important; }
+ body.report-only-print #printReport .brake-chart { height:80mm!important; }
+ body.report-only-print #printReport .brake-chart canvas { height:68mm!important; }
+ body.report-only-print #printReport .report-grid {
+   display:grid!important; grid-template-columns:1fr 1fr!important; gap:3mm!important;
+ }
+ body.report-only-print #printReport .report-grid .report-chart {
+   height:112mm!important; break-inside:avoid!important; page-break-inside:avoid!important;
+ }
+ body.report-only-print #printReport .report-grid canvas { height:94mm!important; }
+ body.report-only-print #printReport .last-report-page:after {
+   content:"DEVELOPED BY RAJEESH RAJ CLI KRCL";
+   display:block!important; margin-top:8mm!important; text-align:center!important;
+   font-size:11px!important; font-weight:800!important; letter-spacing:1.2px!important;
+   color:#8b98a3!important;
+ }
+ body.report-only-print #printReport .print-only { display:block!important; }
+ body.report-only-print #printReport .remark-box { min-height:25mm!important; }
+}
+
+
+/* V3.25 — print exactly the on-screen analysis report panels */
+@media print {
+ @page { size:A4 portrait; margin:8mm; }
+ html,body { margin:0!important;padding:0!important;width:100%!important;background:#fff!important;color:#17324b!important; }
+ body.screen-report-print * { visibility:hidden!important; }
+ body.screen-report-print #results,
+ body.screen-report-print #results * { visibility:visible!important; }
+ body.screen-report-print header,
+ body.screen-report-print nav,
+ body.screen-report-print .tabs,
+ body.screen-report-print #analysis>.panel,
+ body.screen-report-print #master,
+ body.screen-report-print #help,
+ body.screen-report-print #status,
+ body.screen-report-print #printReport,
+ body.screen-report-print #downloadBtn,
+ body.screen-report-print .report-actions,
+ body.screen-report-print #results>.panel:first-child {
+   display:none!important;
+ }
+ body.screen-report-print #analysis,
+ body.screen-report-print #results {
+   display:block!important;position:static!important;float:none!important;
+   width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;
+   margin:0!important;padding:0!important;overflow:visible!important;
+   background:#fff!important;border:0!important;box-shadow:none!important;
+ }
+ body.screen-report-print #results>.panel {
+   display:block!important;visibility:visible!important;position:relative!important;
+   width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;
+   box-sizing:border-box!important;overflow:visible!important;
+   margin:0 0 5mm!important;padding:4mm!important;
+   background:#fff!important;border:1px solid #d8e2ea!important;border-radius:2mm!important;
+   box-shadow:none!important;opacity:1!important;
+   break-inside:auto!important;page-break-inside:auto!important;
+ }
+ body.screen-report-print #duplicateJourneyPanel {break-inside:avoid!important;page-break-inside:avoid!important;}
+ body.screen-report-print #duplicateJourneyPanel table {width:100%!important;font-size:10px!important;}
+ body.screen-report-print #duplicateJourneyPanel th,
+ body.screen-report-print #duplicateJourneyPanel td {padding:2.2mm!important;}
+ body.screen-report-print #duplicateStationPanel .chartwrap {
+   display:block!important;width:100%!important;height:112mm!important;min-height:112mm!important;
+   max-height:112mm!important;box-sizing:border-box!important;margin:2mm 0!important;
+   break-inside:avoid!important;page-break-inside:avoid!important;
+ }
+ body.screen-report-print #duplicateStationPanel canvas {
+   display:block!important;width:100%!important;height:100mm!important;max-height:100mm!important;
+ }
+ body.screen-report-print #duplicateStationPanel .second-half-profile {
+   break-before:page!important;page-break-before:always!important;
+ }
+ body.screen-report-print #duplicateSignalPanel {break-before:page!important;page-break-before:always!important;}
+ body.screen-report-print #duplicateSignalPanel .tablewrap {overflow:visible!important;}
+ body.screen-report-print #duplicateSignalPanel table {
+   width:100%!important;min-width:0!important;table-layout:auto!important;border-collapse:collapse!important;
+   font-size:9px!important;
+ }
+ body.screen-report-print #duplicateSignalPanel th,
+ body.screen-report-print #duplicateSignalPanel td {
+   padding:2mm 1.2mm!important;font-size:9px!important;line-height:1.2!important;
+   white-space:normal!important;overflow-wrap:anywhere!important;
+ }
+ body.screen-report-print #duplicateBftPanel {break-before:page!important;page-break-before:always!important;}
+ body.screen-report-print #duplicateBftPanel .chartwrap {
+   height:105mm!important;min-height:105mm!important;max-height:105mm!important;
+   break-inside:avoid!important;page-break-inside:avoid!important;
+ }
+ body.screen-report-print #duplicateBftPanel canvas {width:100%!important;height:92mm!important;}
+ body.screen-report-print #duplicateMultiPanel,
+ body.screen-report-print #duplicateStopChartsPanel {
+   break-before:page!important;page-break-before:always!important;
+ }
+ body.screen-report-print #duplicateMultiPanel #multiChartsScreen,
+ body.screen-report-print #duplicateStopChartsPanel #stopChartsScreen {
+   display:block!important;overflow:visible!important;height:auto!important;max-height:none!important;
+ }
+ body.screen-report-print #duplicateMultiPanel .screen-multi-page,
+ body.screen-report-print #duplicateStopChartsPanel .screen-stop-page {
+   display:block!important;break-inside:avoid!important;page-break-inside:avoid!important;
+   margin:0 0 4mm!important;
+ }
+ body.screen-report-print #duplicateMultiPanel .report-chart {
+   height:105mm!important;min-height:105mm!important;break-inside:avoid!important;
+ }
+ body.screen-report-print #duplicateMultiPanel canvas {width:100%!important;height:88mm!important;}
+ body.screen-report-print #duplicateStopChartsPanel .screen-stop-grid,
+ body.screen-report-print #duplicateStopChartsPanel .report-grid {
+   display:grid!important;grid-template-columns:1fr 1fr!important;gap:3mm!important;
+ }
+ body.screen-report-print #duplicateStopChartsPanel .report-chart {
+   height:105mm!important;min-height:105mm!important;break-inside:avoid!important;
+ }
+ body.screen-report-print #duplicateStopChartsPanel canvas {width:100%!important;height:86mm!important;}
+ body.screen-report-print #irregularitiesPanel {
+   break-before:page!important;page-break-before:always!important;position:relative!important;
+ }
+ body.screen-report-print #irregularitiesPanel textarea {
+   width:100%!important;min-height:35mm!important;height:auto!important;
+   border:1px solid #bfcbd5!important;background:#fff!important;color:#17324b!important;
+   font-size:10px!important;white-space:pre-wrap!important;
+ }
+ body.screen-report-print #irregularitiesPanel:after {
+   content:"DEVELOPED BY RAJEESH RAJ CLI KRCL";display:block!important;
+   text-align:center!important;font-size:12px!important;font-weight:800!important;
+   letter-spacing:1.2px!important;color:#8997a3!important;margin-top:12mm!important;
+ }
+ body.screen-report-print canvas {print-color-adjust:exact!important;-webkit-print-color-adjust:exact!important;}
+}
+
+
+/* V3.32 — print option removed from the user interface */
+#printReportBtn, button[onclick*="printReport"], .report-actions { display:none!important; }
+
+
+/* V3.32 — print the live analysis webpage; do not rebuild or alter analysis data */
+#printAllWebpageBtn{background:#1769aa;color:#fff;border:0;font-weight:800}
+@media print {
+  @page { size:A4 portrait; margin:9mm; }
+  html,body { width:auto!important; height:auto!important; margin:0!important; padding:0!important;
+    overflow:visible!important; background:#fff!important; color:#17324b!important; }
+  body.full-webpage-print * { visibility:visible!important; }
+  body.full-webpage-print header,
+  body.full-webpage-print main>.tabs,
+  body.full-webpage-print #master,
+  body.full-webpage-print #help,
+  body.full-webpage-print #printReport,
+  body.full-webpage-print .report-actions,
+  body.full-webpage-print #printAllWebpageBtn,
+  body.full-webpage-print #downloadBtn { display:none!important; }
+  body.full-webpage-print main,
+  body.full-webpage-print #analysis {
+    display:block!important; position:static!important; width:100%!important; max-width:none!important;
+    height:auto!important; min-height:0!important; max-height:none!important;
+    margin:0!important; padding:0!important; overflow:visible!important; transform:none!important;
+  }
+  body.full-webpage-print #analysis>.panel,
+  body.full-webpage-print #analysis>#results,
+  body.full-webpage-print #analysis>#results>.panel {
+    display:block!important; visibility:visible!important; position:static!important;
+    width:100%!important; height:auto!important; min-height:0!important; max-height:none!important;
+    margin:0 0 5mm!important; padding:4mm!important; overflow:visible!important;
+    box-shadow:none!important; break-inside:auto!important; page-break-inside:auto!important;
+  }
+  body.full-webpage-print #results.hidden,
+  body.full-webpage-print .hidden { display:block!important; visibility:visible!important; }
+  body.full-webpage-print .tablewrap,
+  body.full-webpage-print .chartwrap {
+    display:block!important; width:100%!important; height:auto!important; min-height:0!important;
+    max-height:none!important; overflow:visible!important;
+  }
+  body.full-webpage-print canvas { max-width:100%!important; break-inside:avoid!important; }
+  body.full-webpage-print table { width:100%!important; max-width:100%!important; }
+  body.full-webpage-print th,
+  body.full-webpage-print td { white-space:normal!important; overflow-wrap:anywhere!important; }
+  body.full-webpage-print input,
+  body.full-webpage-print select,
+  body.full-webpage-print textarea { max-width:100%!important; }
+  body.full-webpage-print * {
+    -webkit-print-color-adjust:exact!important; print-color-adjust:exact!important;
+  }
+}
+
+/* Keep report headings visible in the clean report-only print layout. */
+@media print{
+ body.report-only-print #printReport .page-overview>.report-page-title,
+ body.report-only-print #printReport .page-signals>.report-page-title{display:block!important;font-size:16px!important;line-height:1.25!important;margin:0 0 4mm!important;color:#12304a!important;font-weight:800!important}
+ body.report-only-print #printReport .page-overview>.report-note,
+ body.report-only-print #printReport .page-signals>.report-note{display:block!important}
+}/* V3.33: two profile pages, removed journey-summary strip, readable signal print table. */
+.screen-complete-report .page-overview .overview-chart{height:520px!important;min-height:520px!important}
+.screen-complete-report .page-signals .signal-table,
+.screen-complete-report .page-signals .signal-table th,
+.screen-complete-report .page-signals .signal-table td{font-size:18px!important;line-height:1.25!important;padding:8px 6px!important;white-space:normal!important;overflow-wrap:anywhere!important}
+.screen-complete-report .page-signals .signal-half{overflow:visible!important}
+.screen-complete-report .page-brake .brake-chart{height:430px!important}
+@media print{
+ body.report-only-print #printReport .page-overview .overview-chart{height:245mm!important;min-height:245mm!important;max-height:245mm!important;break-inside:avoid!important;page-break-inside:avoid!important;padding:4mm!important;border:1px solid #b8c7d3!important;border-radius:2mm!important}
+ body.report-only-print #printReport .page-overview .overview-chart canvas{height:225mm!important;max-height:225mm!important}
+ body.report-only-print #printReport .page-signals .signal-table{font-size:18px!important;table-layout:fixed!important;width:100%!important}
+ body.report-only-print #printReport .page-signals .signal-table th,
+ body.report-only-print #printReport .page-signals .signal-table td{font-size:18px!important;line-height:1.2!important;padding:3mm 2mm!important;overflow-wrap:anywhere!important}
+ body.report-only-print #printReport .page-signals .signal-table th{background:#eaf1f6!important;color:#12304a!important;font-weight:800!important}
+ body.report-only-print #printReport .page-signals .signal-half{break-inside:auto!important;page-break-inside:auto!important;margin:0 0 5mm!important}
+ body.report-only-print #printReport .page-brake .brake-chart{height:190mm!important;min-height:190mm!important}
+ body.report-only-print #printReport .page-brake .brake-chart canvas{height:170mm!important;max-height:170mm!important}
+}/* V3.35 print refinements: keep signal content flowing; credit belongs to final report page. */
+@media print{
+ body.report-only-print #printReport .page-signals{display:block!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;break-after:page!important;page-break-after:always!important}
+ body.report-only-print #printReport .page-signals .signal-half{display:block!important;break-inside:auto!important;page-break-inside:auto!important}
+ body.report-only-print #printReport .last-report-page{position:relative!important;min-height:270mm!important;max-height:none!important;height:auto!important;box-sizing:border-box!important;padding-bottom:14mm!important;overflow:visible!important;break-after:auto!important;page-break-after:auto!important}
+ body.report-only-print #printReport .last-report-page:after{position:absolute!important;left:0!important;right:0!important;bottom:2mm!important;margin:0!important;text-align:center!important;display:block!important;font-size:11px!important;letter-spacing:1.2px!important;color:#71808d!important;font-weight:800!important}
+}/* V3.36: avoid reserved blank chart space and keep final remarks on the last chart page. */
+@media print{
+ body.report-only-print #printReport .page-signals .signal-table th,
+ body.report-only-print #printReport .page-signals .signal-table td{padding:1mm 1.5mm!important}
+ body.report-only-print #printReport .last-report-page{position:relative!important;min-height:270mm!important;max-height:none!important;height:auto!important;box-sizing:border-box!important;padding-bottom:14mm!important;overflow:visible!important;break-after:auto!important;page-break-after:auto!important}
+ body.report-only-print #printReport .last-report-page .stop-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-rows:auto!important;grid-auto-rows:100mm!important;gap:4mm!important;width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;align-content:start!important}
+ body.report-only-print #printReport .last-report-page .stop-grid>.report-chart{height:100mm!important;min-height:100mm!important;max-height:100mm!important;overflow:hidden!important}
+ body.report-only-print #printReport .last-report-page .irregularities-title{break-before:auto!important;page-break-before:auto!important;margin-top:4mm!important}
+ body.report-only-print #printReport .last-report-page:after{position:absolute!important;left:0!important;right:0!important;bottom:2mm!important;margin:0!important;text-align:center!important;display:block!important;font-size:11px!important;letter-spacing:1.2px!important;color:#71808d!important;font-weight:800!important}
+}/* V3.37: compact journey data, stronger chart traces, softer developer watermark. */
+.screen-complete-report .page-overview.has-journey-details .journey-summary-compact{margin:0 0 10px;padding:10px 12px;border:1px solid #dce5ec;border-radius:8px;background:#f8fafc}
+.screen-complete-report .journey-summary-compact>h3{margin:0 0 7px;font-size:12px;letter-spacing:.5px;color:#12304a}
+.screen-complete-report .journey-detail-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px 8px}
+.screen-complete-report .journey-detail-item{display:flex;flex-direction:column;gap:2px;min-width:0;padding:5px 7px;border-radius:5px;background:#fff;border:1px solid #e3eaf0}
+.screen-complete-report .journey-detail-item span{font-size:10px;color:#627588;font-weight:700}
+.screen-complete-report .journey-detail-item strong{font-size:12px;color:#20384e;overflow-wrap:anywhere}
+.screen-complete-report .page-overview.has-journey-details .overview-chart{height:410px!important;min-height:410px!important}
+@media print{
+ body.report-only-print #printReport .page-overview.has-journey-details .journey-summary-compact{margin:0 0 4mm!important;padding:2mm 2.5mm!important;background:#f6f8fa!important;border:1px solid #dce5ec!important;break-inside:avoid!important;page-break-inside:avoid!important}
+ body.report-only-print #printReport .journey-summary-compact>h3{font-size:10px!important;line-height:12px!important;margin:0 0 1.5mm!important}
+ body.report-only-print #printReport .journey-detail-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:1.2mm 1.5mm!important}
+ body.report-only-print #printReport .journey-detail-item{padding:1mm 1.5mm!important;border:1px solid #e2e8ee!important}
+ body.report-only-print #printReport .journey-detail-item span{font-size:8px!important;line-height:1.1!important;color:#657789!important}
+ body.report-only-print #printReport .journey-detail-item strong{font-size:9px!important;line-height:1.15!important;color:#203040!important}
+ body.report-only-print #printReport .page-overview.has-journey-details .overview-chart{height:195mm!important;min-height:195mm!important;max-height:195mm!important}
+ body.report-only-print #printReport .page-overview.has-journey-details .overview-chart canvas{height:175mm!important;max-height:175mm!important}
+ body.report-only-print #printReport .last-report-page:after{color:rgba(70,90,110,.14)!important;opacity:.65!important}
+}/* V3.38: journey details use a print-friendly four-column table. */
+.screen-complete-report .journey-detail-table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:12px;white-space:normal}
+.screen-complete-report .journey-detail-table td{width:25%;vertical-align:top;border:1px solid #dce5ec;padding:7px 8px;overflow-wrap:anywhere;background:#fff}
+.screen-complete-report .journey-detail-label{display:block;font-size:10px;line-height:1.2;color:#526779;font-weight:750;letter-spacing:.25px;margin-bottom:4px}
+.screen-complete-report .journey-detail-value{display:block;font-size:12px;line-height:1.25;color:#203040;font-weight:650}
+@media print{
+ body.report-only-print #printReport .journey-detail-table{width:100%!important;table-layout:fixed!important;border-collapse:collapse!important;font-size:9px!important;margin:0!important}
+ body.report-only-print #printReport .journey-detail-table td{width:25%!important;padding:1.4mm 1.8mm!important;vertical-align:top!important;border:1px solid #cbd7e0!important;background:#fff!important;overflow-wrap:anywhere!important}
+ body.report-only-print #printReport .journey-detail-label{display:block!important;font-size:8px!important;line-height:1.1!important;letter-spacing:.2px!important;color:#526779!important;font-weight:750!important;margin:0 0 .8mm!important}
+ body.report-only-print #printReport .journey-detail-value{display:block!important;font-size:9px!important;line-height:1.15!important;color:#203040!important;font-weight:650!important}
+}/* V3.39: print the railway header on page one and keep stopping charts under their heading. */
+.screen-complete-report .print-brand-header{background:linear-gradient(115deg,#102d46,#175b88);color:#fff;padding:12px 16px;border-radius:8px;margin-bottom:10px;overflow:hidden}
+@media print{
+ body.report-only-print #printReport .print-brand-header{display:flex!important;width:100%!important;min-height:28mm!important;max-height:28mm!important;box-sizing:border-box!important;align-items:center!important;flex-wrap:nowrap!important;gap:3mm!important;padding:3mm 4mm!important;margin:0 0 3mm!important;border-radius:2mm!important;background:linear-gradient(115deg,#102d46,#175b88)!important;color:#fff!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;overflow:hidden!important}
+ body.report-only-print #printReport .print-brand-header .brandblock{display:flex!important;align-items:center!important;gap:3mm!important;flex:0 0 auto!important}
+ body.report-only-print #printReport .print-brand-header .krlogo{width:17mm!important;height:17mm!important;object-fit:contain!important;border-radius:1.5mm!important}
+ body.report-only-print #printReport .print-brand-header .headcopy{min-width:0!important}
+ body.report-only-print #printReport .print-brand-header .brand{font-size:8px!important;line-height:1.2!important;letter-spacing:1.2px!important;white-space:nowrap!important}
+ body.report-only-print #printReport .print-brand-header h1{font-size:18px!important;line-height:1.1!important;margin:1mm 0!important;white-space:nowrap!important}
+ body.report-only-print #printReport .print-brand-header .sub{font-size:8px!important;line-height:1.2!important;white-space:nowrap!important}
+ body.report-only-print #printReport .print-brand-header .loco-strip{display:flex!important;align-items:center!important;gap:1mm!important;margin-left:auto!important;flex:0 0 auto!important}
+ body.report-only-print #printReport .print-brand-header .loco-card{width:23mm!important;height:14mm!important;border-radius:1mm!important}
+ body.report-only-print #printReport .print-brand-header .loco-card span{font-size:6px!important;padding:.5mm!important}
+ body.report-only-print #printReport .page-individual .stop-grid{height:245mm!important;min-height:245mm!important;max-height:245mm!important;break-inside:avoid!important;page-break-inside:avoid!important}
+}/* V3.40: one full-run profile replaces the two half-run pages. *//* V3.41: page one flows from rail header to journey table, full profile, then remarks. */
+.screen-complete-report .page-overview.has-journey-details .overview-chart{height:350px!important;min-height:350px!important}
+.screen-complete-report .page-overview.has-journey-details .irregularities-title{margin:8px 0 4px;font-size:13px;color:#12304a}
+.screen-complete-report .page-overview.has-journey-details .remark-box{min-height:0;font-size:12px;line-height:1.35;padding:8px}
+@media print{
+ body.report-only-print #printReport .print-brand-header{min-height:24mm!important;max-height:24mm!important;margin-bottom:2mm!important}
+ body.report-only-print #printReport .page-overview.has-journey-details .overview-chart{height:165mm!important;min-height:165mm!important;max-height:165mm!important}
+ body.report-only-print #printReport .page-overview.has-journey-details .overview-chart canvas{height:145mm!important;max-height:145mm!important}
+ body.report-only-print #printReport .page-overview.has-journey-details .irregularities-title{font-size:11px!important;line-height:13px!important;margin:2mm 0 1mm!important;break-after:avoid!important;page-break-after:avoid!important}
+ body.report-only-print #printReport .page-overview.has-journey-details .remark-box{font-size:9px!important;line-height:1.2!important;min-height:0!important;padding:1.5mm 2mm!important;white-space:pre-wrap!important;break-inside:avoid!important;page-break-inside:avoid!important}
+}/* V3.43: exact stopping-signal matching, 10 km brake profile, stronger watermark. */
+.screen-complete-report .page-signals .signal-table{font-size:8px!important}
+.screen-complete-report .page-signals .signal-table th,
+.screen-complete-report .page-signals .signal-table td{font-size:8px!important;line-height:1.1!important;padding:3px 2px!important}
+@media print{
+ body.report-only-print #printReport .page-signals .signal-table,
+ body.report-only-print #printReport .page-signals .signal-table th,
+ body.report-only-print #printReport .page-signals .signal-table td{font-size:7px!important;line-height:1.05!important;padding:.55mm .45mm!important}
+ body.report-only-print #printReport .last-report-page:after{color:rgba(70,90,110,.25)!important;opacity:1!important}
+}
+
+/* Print developer credit at the bottom of every Multiple Stoppage Comparison page. */
+@media print{
+ body.report-only-print #printReport .page-comparison{position:relative!important;padding-bottom:10mm!important}
+ body.report-only-print #printReport .page-comparison:after{
+  content:"DEVELOPED BY RAJEESH RAJ CLI KRCL";
+  position:absolute!important;left:0!important;right:0!important;bottom:2mm!important;
+  display:block!important;text-align:center!important;font-size:11px!important;
+  letter-spacing:1.2px!important;font-weight:800!important;
+  color:rgba(70,90,110,.25)!important;opacity:1!important;pointer-events:none!important
+ }
+}
+@media print{
+ body.report-abstract-print #printReport .page-individual{display:none!important}
+ body.report-abstract-print #printReport .abstract-last-page{break-after:auto!important;page-break-after:auto!important}
+}
+@media print{
+ body.report-only-print #printReport .last-report-page:after,
+ body.report-only-print #printReport .page-comparison:after{color:rgba(70,90,110,.125)!important;opacity:1!important}
+}
+</style></head>
+<body>
+<header><div class="headrow">
+<div class="brandblock"><img class="krlogo" src="https://static.wixstatic.com/media/047730_c592ce2af0b94446978aea60574695fd~mv2.jpg/v1/fill/w_980%2Ch_980%2Cal_c%2Cq_85%2Cusm_0.66_1.00_0.01%2Cenc_avif%2Cquality_auto/1.jpg" alt="Konkan Railway logo">
+<div class="headcopy"><div class="brand">KONKAN RAILWAY CORPORATION LIMITED</div><h1>SPEEDOMETER ANALYSIS</h1><div class="sub">GPS speed profile · Home Signal identification · Excel reporting</div></div></div>
+<div class="loco-strip">
+<div class="loco-card"><img src="https://st.indiarailinfo.com/kjfdsuiemjvcya22/0/9/5/7/4446957/0/201910031057263203842.jpg" alt="WAP7 locomotive"></div>
+<div class="loco-card"><img src="https://images.livemint.com/img/2020/12/15/960x540/Railway_Recruitment_Boards_1608003837601_1608003842604.jpg" alt="WAP4 locomotive"></div>
+<div class="loco-card"><img src="https://st.indiarailinfo.com/kjfdsuiemjvcya24/0/4/2/9/4267429/0/1553095843picsay1036915.jpg" alt="WDP4D locomotive"></div>
+</div></div></header>
+<main>
+<div class="tabs"><button class="tab active" data-tab="analysis">Analysis</button><button class="tab" data-tab="master">Admin / Master Data</button><button class="tab" data-tab="help">Instructions</button></div>
+<section id="analysis">
+<div class="panel"><h2>1. Upload per-second analyser data</h2><p class="hint">Upload the per-second analyser CSV first. Required columns: Device Id, Logging Time, Latitude, Longitude, Speed, distFromPrevLatLng, distFromSpeed and last/cur stationCode.</p>
+<div class="field"><label>PER-SECOND CSV FILE</label><input id="csvFile" type="file" accept=".csv,.txt"></div>
+<div id="fileInfo" class="small" style="margin-top:8px">No CSV selected.</div>
+<div class="notice">CSV timestamps may contain seconds; journey departure and arrival inputs are entered in HH:MM. The selected journey window is extracted from 5 minutes before departure to 5 minutes after arrival.</div>
+</div>
+<div class="panel"><h2>2. Journey details</h2><p class="hint">Enter the train and crew information. Enter all journey times in 24-hour HH:MM format.</p>
+<div class="grid">
+<div class="field"><label>DATE OF RUN</label><input id="runDate" type="date" value="2026-10-25"></div>
+<div class="field"><label>TRAIN NO</label><input id="trainNo" placeholder="e.g. 22999"></div>
+<div class="field"><label>LOCO NUMBER (OPTIONAL)</label><input id="locoNo" placeholder="Loco number"></div>
+<div class="field"><label>LP NAME</label><input id="lpName" placeholder="Loco Pilot name"></div>
+<div class="field"><label>NOMINATED CLI NAME</label><input id="cliName" placeholder="CLI name"></div>
+<div class="field"><label>ALP NAME</label><input id="alpName" placeholder="Assistant Loco Pilot"></div>
+<div class="field"><label>UP / DOWN</label><select id="direction"><option value="DOWN" selected>DOWN</option><option value="UP">UP</option></select></div>
+<div class="field"><label>DEP STATION</label><select id="depStation"><option value="">Select departure station</option></select></div>
+<div class="field"><label>ARR STATION</label><select id="arrStation"><option value="">Select arrival station</option></select></div>
+<div class="field"><label>MPS (km/h)</label><input id="mps" type="number" min="0" placeholder="Maximum permissible speed"></div>
+<div class="field"><label>GOODS / COACHING</label><select id="trainType"><option>GOODS</option><option selected>COACHING</option></select></div>
+<div class="field"><label>ANALYSED BY</label><input id="analysedBy" placeholder="Analyser name"></div>
+<div class="field"><label>ANALYSED DATE</label><input id="analysedDate" type="date"></div>
+<div class="field"><label>DEP TIME (HH:MM)</label><input id="depTime" type="time" step="60" placeholder="10:30"></div>
+<div class="field"><label>ARR TIME (HH:MM)</label><input id="arrTime" type="time" step="60" placeholder="14:45"></div>
+<div class="field"><label>GPS MATCH TOLERANCE</label><div class="fixed-value">10 metres (fixed)</div></div>
+</div><div class="actions"><button class="btn" id="runBtn">RUN ANALYSIS</button><button class="btn secondary" id="resetBtn">RESET</button></div><div id="status"></div></div>
+<div id="results" class="hidden">
+<div class="panel"><div class="row"><div><h2>Complete Analysis Report</h2><p class="hint">The complete report below is the single report for screen review and PDF printing. Detected irregularities are editable in the IRREGULARITIES section.</p></div><div class="actions"><button class="btn" id="printAllWebpageBtn" type="button">PRINT ANALYSIS</button><button class="btn secondary" id="printAbstractBtn" type="button">PRINT ABSTRACT / PDF</button><button class="btn green" id="downloadBtn">DOWNLOAD EXCEL</button></div></div></div></div>
+<div class="panel" id="duplicateJourneyPanel"><h2>Journey Details</h2><div class="tablewrap"><table id="journeyDetailsTable"><thead><tr><th>Particulars</th><th>Details</th></tr></thead><tbody></tbody></table></div></div>
+<div class="panel" id="duplicateStationPanel"><div class="row"><div><h2>Speed vs Station</h2><p class="hint">Blue line: whole-run speed within MPS; red line: speed above MPS. Orange markers: Home Signal speeds only where the train subsequently stopped. Red line segments indicate speed above entered MPS; overspeed episodes under 5 seconds are excluded from CLI remarks. Home Signal markers are also shown.</p></div></div><div class="chartwrap"><canvas id="stationChart"></canvas></div><div class="chartwrap second-half-profile"><h3>Whole-run speed profile – second half</h3><canvas id="stationChartSecond"></canvas></div></div>
+<div class="panel" id="duplicateSignalPanel"><h2>STOPPING STATION SPEED DETAILS</h2><p class="hint">Home passing speed is recorded at the matched Home Signal. All distance-based speeds are calculated backwards from the stopping point. GPS matching tolerance: 10 metres.</p><div class="tablewrap"><table id="signalTable"><thead><tr><th>STATION</th><th>HOME PASSING SPEED (km/h)</th><th>2000M</th><th>1500M</th><th>1000M</th><th>500M</th><th>200M</th><th>100M</th><th>50M</th><th>HOME SPEED LIMIT</th><th>STATUS</th></tr></thead><tbody></tbody></table></div><p class="small">Excel workbook contains Journey Details, Filtered Data and Stopping Home Signal Details worksheets.</p></div>
+<div class="panel" id="duplicateBftPanel"><div class="row"><div><h2>BFT / BPT – First 10 km</h2><p class="hint">Starting 10 km speed profile, speed in km/h; X-axis marked at 500-metre intervals. BFT: first 12–15 km/h point followed by speed below 10 km/h. BPT: Coaching above 55 to 35 or less; Goods above 35 to 25 or less.</p></div></div><div class="chartwrap"><canvas id="bftBptChart"></canvas></div><div class="tablewrap"><table id="bftBptTable"><thead><tr><th>Test</th><th>Start KM</th><th>Start Speed (km/h)</th><th>End KM</th><th>End Speed (km/h)</th><th>Result</th></tr></thead><tbody></tbody></table></div></div>
+<div class="panel" id="duplicateMultiPanel"><h2>Multiple Stoppage Comparison</h2><p class="hint">Each comparison chart overlays up to five stoppages. Four comparison charts are displayed per page, before the individual stopping charts.</p><div id="multiChartsScreen"></div></div>
+<div class="panel" id="duplicateStopChartsPanel"><h2>Individual Stopping Charts</h2><p class="hint">Each chart covers the 2,000 metres before a stop. Home Signal positions are shown with a large upward arrow and speed callout. Charts are distributed across the A4 report pages.</p><div id="stopChartsScreen" class="report-grid"></div></div>
+<div class="panel" id="duplicateSummaryPanel"><h2>All Stoppage Speed Summary</h2><div class="tablewrap"><table id="stopSummaryTable"><thead><tr><th>#</th><th>Station</th><th>Stop Time</th><th><strong>Home Speed (km/h)</strong></th><th>2 km</th><th>1.5 km</th><th>1 km</th><th>500 m</th><th>200 m</th><th>100 m</th><th>50 m</th><th>20 m</th></tr></thead><tbody></tbody></table></div></div>
+<div id="printReport" class="screen-complete-report"></div>
+<div class="panel" id="irregularitiesPanel"><h2>IRREGULARITIES</h2><p class="hint">Review and edit detected irregularities / observations. These are included in the PDF.</p><textarea id="cliRemark" rows="4" style="width:100%;border:1px solid #cbd7e0;border-radius:7px;padding:10px;font:inherit" placeholder="Enter CLI remarks here..."></textarea></div>
+<div class="report-actions"></div>
+</div>
+</section>
+<section id="master" class="hidden">
+<div class="panel"><h2>Master database status</h2><p class="hint">UP and DOWN route master records are preloaded and stored locally in this browser. Admin access is password protected.</p><div class="stats"><div class="stat"><div class="n" id="upCount">71</div><div class="l">UP coordinates</div></div><div class="stat"><div class="n" id="downCount">68</div><div class="l">DOWN coordinates</div></div><div class="stat"><div class="n">2</div><div class="l">Direction databases</div></div><div class="stat"><div class="n" id="dbState">Ready</div><div class="l">Database status</div></div></div></div>
+<div class="panel"><h2>Update master data</h2><p class="hint">Upload an Excel (.xlsx/.xls) or CSV file with STATION_CODE, LATITUDE and LONGITUDE columns. Upload replaces that direction's master list.</p>
+<div class="grid"><div class="field"><label>DIRECTION</label><select id="masterDirection"><option>UP</option><option>DOWN</option></select></div><div class="field" style="grid-column:span 3"><label>MASTER FILE</label><input id="masterFile" type="file" accept=".xlsx,.xls,.csv"></div></div><div class="actions"><button class="btn" id="saveMaster">SAVE TO DATABASE</button><button class="btn secondary" id="exportMaster">DOWNLOAD MASTER DATABASE</button></div><div id="masterStatus"></div></div>
+<div class="panel"><h2>Master coordinate preview</h2><div class="row"><label class="small">Select direction <select id="previewDirection"><option>UP</option><option>DOWN</option></select></label><span class="small" id="previewCount"></span></div><div class="tablewrap" style="margin-top:10px"><table id="masterTable"><thead><tr><th>#</th><th>STATION_CODE</th><th>LATITUDE</th><th>LONGITUDE</th></tr></thead><tbody></tbody></table></div></div>
+</section>
+<section id="help" class="hidden"><div class="panel"><h2>Operating instructions</h2><ol><li>Upload the per-second analyser CSV first.</li><li>After uploading the CSV, enter the journey details. Use HH:MM for departure and arrival times.</li><li>Choose UP or DOWN. The corresponding master database is selected automatically.</li></ol><div class="notice">GPS matching uses Haversine distance. A matched row means its GPS coordinate is within the tolerance of a master Home Signal coordinate. Verify matches against operating records before official use.</div><h2 style="margin-top:18px">Required CSV columns</h2><p>Device Id, Logging Time, Latitude, Longitude, Speed, distFromPrevLatLng, distFromSpeed, last/cur stationCode.</p><p class="small">Note: This is a browser-based prototype. Its database is local to the browser profile; it is not a central multi-user server database. CDN access is required for Excel and chart libraries.</p></div></section>
+</main>
+<script>
+const SEED = {"DOWN":[{"STATION_CODE":"ROHA","LATITUDE":18.449413,"LONGITUDE":73.115243},{"STATION_CODE":"KOL","LATITUDE":18.399526,"LONGITUDE":73.220161},{"STATION_CODE":"INP","LATITUDE":18.309854,"LONGITUDE":73.239916},{"STATION_CODE":"MNI","LATITUDE":18.256238,"LONGITUDE":73.266597},{"STATION_CODE":"GNO","LATITUDE":18.175934,"LONGITUDE":73.297593},{"STATION_CODE":"VEER","LATITUDE":18.119676,"LONGITUDE":73.326805},{"STATION_CODE":"SAPE","LATITUDE":18.063056,"LONGITUDE":73.37054},{"STATION_CODE":"VINH","LATITUDE":17.921609,"LONGITUDE":73.383475},{"STATION_CODE":"KLBN","LATITUDE":17.773387,"LONGITUDE":73.420237},{"STATION_CODE":"KHED","LATITUDE":17.712287,"LONGITUDE":73.417794},{"STATION_CODE":"ANO","LATITUDE":17.626865,"LONGITUDE":73.39454},{"STATION_CODE":"CHI","LATITUDE":17.545233,"LONGITUDE":73.514068},{"STATION_CODE":"SVX","LATITUDE":17.412853,"LONGITUDE":73.511482},{"STATION_CODE":"AVRD","LATITUDE":17.324622,"LONGITUDE":73.536814},{"STATION_CODE":"KDVI","LATITUDE":17.271721,"LONGITUDE":73.548573},{"STATION_CODE":"SGR","LATITUDE":17.209311,"LONGITUDE":73.54762},{"STATION_CODE":"UKC","LATITUDE":17.136632,"LONGITUDE":73.469437},{"STATION_CODE":"RN","LATITUDE":17.004533,"LONGITUDE":73.367428},{"STATION_CODE":"ADVI","LATITUDE":16.929213,"LONGITUDE":73.588782},{"STATION_CODE":"VRLI","LATITUDE":16.843259,"LONGITUDE":73.614289},{"STATION_CODE":"RAJP","LATITUDE":16.643385,"LONGITUDE":73.626183},{"STATION_CODE":"KRPN","LATITUDE":16.577119,"LONGITUDE":73.654611},{"STATION_CODE":"VBW","LATITUDE":16.51746,"LONGITUDE":73.700571},{"STATION_CODE":"ACRN","LATITUDE":16.453726,"LONGITUDE":73.743745},{"STATION_CODE":"NAN","LATITUDE":16.394528,"LONGITUDE":73.733803},{"STATION_CODE":"KKW","LATITUDE":16.267386,"LONGITUDE":73.724317},{"STATION_CODE":"SNDD","LATITUDE":16.119635,"LONGITUDE":73.679813},{"STATION_CODE":"KUDL","LATITUDE":16.025764,"LONGITUDE":73.678199},{"STATION_CODE":"ZARP","LATITUDE":15.95552,"LONGITUDE":73.728725},{"STATION_CODE":"SWV","LATITUDE":15.872903,"LONGITUDE":73.781254},{"STATION_CODE":"MADR","LATITUDE":15.811797,"LONGITUDE":73.808985},{"STATION_CODE":"THVM","LATITUDE":15.63612,"LONGITUDE":73.871505},{"STATION_CODE":"KRMI","LATITUDE":15.499324,"LONGITUDE":73.924881},{"STATION_CODE":"VEN","LATITUDE":15.369675,"LONGITUDE":73.916451},{"STATION_CODE":"MJO","LATITUDE":15.320309,"LONGITUDE":73.916745},{"STATION_CODE":"MJO","LATITUDE":15.306355,"LONGITUDE":73.927664},{"STATION_CODE":"MAO","LATITUDE":15.274874,"LONGITUDE":73.952561},{"STATION_CODE":"MAO","LATITUDE":15.267758,"LONGITUDE":73.973922},{"STATION_CODE":"MAO","LATITUDE":15.267112,"LONGITUDE":73.987321},{"STATION_CODE":"BLLI","LATITUDE":15.158925,"LONGITUDE":74.021807},{"STATION_CODE":"CNO","LATITUDE":15.012609,"LONGITUDE":74.037984},{"STATION_CODE":"LOL","LATITUDE":14.944425,"LONGITUDE":74.075432},{"STATION_CODE":"AT","LATITUDE":14.881521,"LONGITUDE":74.141226},{"STATION_CODE":"KAWR","LATITUDE":14.828998,"LONGITUDE":74.183415},{"STATION_CODE":"HAA","LATITUDE":14.746208,"LONGITUDE":74.249125},{"STATION_CODE":"ANKL","LATITUDE":14.650955,"LONGITUDE":74.326433},{"STATION_CODE":"GOK","LATITUDE":14.594667,"LONGITUDE":74.362397},{"STATION_CODE":"MRJN","LATITUDE":14.507166,"LONGITUDE":74.421866},{"STATION_CODE":"KT","LATITUDE":14.444197,"LONGITUDE":74.418568},{"STATION_CODE":"HNA","LATITUDE":14.325007,"LONGITUDE":74.431545},{"STATION_CODE":"MANK","LATITUDE":14.18191,"LONGITUDE":74.489562},{"STATION_CODE":"MRDW","LATITUDE":14.107994,"LONGITUDE":74.505438},{"STATION_CODE":"SHMI","LATITUDE":13.938183,"LONGITUDE":74.592566},{"STATION_CODE":"BIJR","LATITUDE":13.830541,"LONGITUDE":74.640968},{"STATION_CODE":"SEN","LATITUDE":13.720543,"LONGITUDE":74.678047},{"STATION_CODE":"KUDA","LATITUDE":13.62082,"LONGITUDE":74.727807},{"STATION_CODE":"BKJ","LATITUDE":13.484817,"LONGITUDE":74.754858},{"STATION_CODE":"UD","LATITUDE":13.343002,"LONGITUDE":74.770704},{"STATION_CODE":"INJ","LATITUDE":13.265278,"LONGITUDE":74.758675},{"STATION_CODE":"PDD","LATITUDE":13.204621,"LONGITUDE":74.765659},{"STATION_CODE":"NAND","LATITUDE":13.14027,"LONGITUDE":74.80386},{"STATION_CODE":"MULK","LATITUDE":13.076043,"LONGITUDE":74.805734},{"STATION_CODE":"SL","LATITUDE":13.000641,"LONGITUDE":74.80396},{"STATION_CODE":"TOK","LATITUDE":12.974675,"LONGITUDE":74.815841},{"STATION_CODE":"JOKT","LATITUDE":12.959795,"LONGITUDE":74.847039},{"STATION_CODE":"JOKT","LATITUDE":12.959255,"LONGITUDE":74.854774},{"STATION_CODE":"MAJN","LATITUDE":12.866122,"LONGITUDE":74.88324},{"STATION_CODE":"MAQ","LATITUDE":12.857374,"LONGITUDE":74.844276}],"UP":[{"STATION_CODE":"MAQ","LATITUDE":12.857374,"LONGITUDE":74.844276},{"STATION_CODE":"MAJN","LATITUDE":12.867169,"LONGITUDE":74.889121},{"STATION_CODE":"PADL","LATITUDE":12.872318,"LONGITUDE":74.89167},{"STATION_CODE":"JOKT","LATITUDE":12.957915,"LONGITUDE":74.860525},{"STATION_CODE":"TOK","LATITUDE":12.959697,"LONGITUDE":74.846728},{"STATION_CODE":"SL","LATITUDE":12.98381,"LONGITUDE":74.806587},{"STATION_CODE":"MULK","LATITUDE":13.06109,"LONGITUDE":74.801692},{"STATION_CODE":"NAND","LATITUDE":13.123776,"LONGITUDE":74.808309},{"STATION_CODE":"PDD","LATITUDE":13.191013,"LONGITUDE":74.768423},{"STATION_CODE":"INJ","LATITUDE":13.249251,"LONGITUDE":74.762931},{"STATION_CODE":"UD","LATITUDE":13.325333,"LONGITUDE":74.767325},{"STATION_CODE":"BKJ","LATITUDE":13.472303,"LONGITUDE":74.763306},{"STATION_CODE":"KUDA","LATITUDE":13.603828,"LONGITUDE":74.730211},{"STATION_CODE":"SEN","LATITUDE":13.715009,"LONGITUDE":74.692713},{"STATION_CODE":"BIJR","LATITUDE":13.811849,"LONGITUDE":74.644407},{"STATION_CODE":"SHMI","LATITUDE":13.922601,"LONGITUDE":74.595584},{"STATION_CODE":"BTJL","LATITUDE":13.97611,"LONGITUDE":74.571241},{"STATION_CODE":"MRDW","LATITUDE":14.092197,"LONGITUDE":74.506},{"STATION_CODE":"MANK","LATITUDE":14.168531,"LONGITUDE":74.497108},{"STATION_CODE":"HNA","LATITUDE":14.30841,"LONGITUDE":74.433336},{"STATION_CODE":"KT","LATITUDE":14.429911,"LONGITUDE":74.425068},{"STATION_CODE":"MRJN","LATITUDE":14.492838,"LONGITUDE":74.428857},{"STATION_CODE":"GOK","LATITUDE":14.577777,"LONGITUDE":74.370701},{"STATION_CODE":"ANKL","LATITUDE":14.640236,"LONGITUDE":74.337561},{"STATION_CODE":"HAA","LATITUDE":14.740787,"LONGITUDE":74.266062},{"STATION_CODE":"KAWR","LATITUDE":14.812345,"LONGITUDE":74.183485},{"STATION_CODE":"AT","LATITUDE":14.873234,"LONGITUDE":74.15587},{"STATION_CODE":"LOL","LATITUDE":14.934385,"LONGITUDE":74.094276},{"STATION_CODE":"CNO","LATITUDE":14.999212,"LONGITUDE":74.042547},{"STATION_CODE":"BLLI","LATITUDE":15.142878,"LONGITUDE":74.025482},{"STATION_CODE":"MAO","LATITUDE":15.267201,"LONGITUDE":73.985892},{"STATION_CODE":"MJO","LATITUDE":15.30707,"LONGITUDE":73.927089},{"STATION_CODE":"VEN","LATITUDE":15.342493,"LONGITUDE":73.908718},{"STATION_CODE":"KRMI","LATITUDE":15.482836,"LONGITUDE":73.925858},{"STATION_CODE":"THVM","LATITUDE":15.623622,"LONGITUDE":73.883696},{"STATION_CODE":"PERN","LATITUDE":15.701121,"LONGITUDE":73.823696},{"STATION_CODE":"MADR","LATITUDE":15.796363,"LONGITUDE":73.815994},{"STATION_CODE":"SWV","LATITUDE":15.859474,"LONGITUDE":73.789903},{"STATION_CODE":"ZARP","LATITUDE":15.939619,"LONGITUDE":73.739282},{"STATION_CODE":"KUDL","LATITUDE":16.010745,"LONGITUDE":73.677561},{"STATION_CODE":"SNDD","LATITUDE":16.104016,"LONGITUDE":73.679582},{"STATION_CODE":"KKW","LATITUDE":16.25046,"LONGITUDE":73.715719},{"STATION_CODE":"NAN","LATITUDE":16.380113,"LONGITUDE":73.727969},{"STATION_CODE":"ACRN","LATITUDE":16.438743,"LONGITUDE":73.743434},{"STATION_CODE":"VBW","LATITUDE":16.507454,"LONGITUDE":73.714201},{"STATION_CODE":"KRPN","LATITUDE":16.564034,"LONGITUDE":73.664395},{"STATION_CODE":"RAJP","LATITUDE":16.628321,"LONGITUDE":73.628149},{"STATION_CODE":"VID","LATITUDE":16.777126,"LONGITUDE":73.619684},{"STATION_CODE":"VRLI","LATITUDE":16.828739,"LONGITUDE":73.615465},{"STATION_CODE":"ADVI","LATITUDE":16.916219,"LONGITUDE":73.596163},{"STATION_CODE":"NIV","LATITUDE":16.940419,"LONGITUDE":73.464894},{"STATION_CODE":"RN","LATITUDE":17.002406,"LONGITUDE":73.348431},{"STATION_CODE":"SGR","LATITUDE":17.194807,"LONGITUDE":73.545891},{"STATION_CODE":"KDVI","LATITUDE":17.255917,"LONGITUDE":73.556707},{"STATION_CODE":"AVRD","LATITUDE":17.308403,"LONGITUDE":73.533258},{"STATION_CODE":"SVX","LATITUDE":17.397927,"LONGITUDE":73.517744},{"STATION_CODE":"KMAH","LATITUDE":17.470681,"LONGITUDE":73.51846},{"STATION_CODE":"CHI","LATITUDE":17.539735,"LONGITUDE":73.528533},{"STATION_CODE":"ANO","LATITUDE":17.615661,"LONGITUDE":73.406363},{"STATION_CODE":"KHED","LATITUDE":17.712392,"LONGITUDE":73.401838},{"STATION_CODE":"KLBN","LATITUDE":17.754353,"LONGITUDE":73.422932},{"STATION_CODE":"DWV","LATITUDE":17.84705,"LONGITUDE":73.417216},{"STATION_CODE":"VINH","LATITUDE":17.906317,"LONGITUDE":73.384495},{"STATION_CODE":"KFD","LATITUDE":17.988779,"LONGITUDE":73.403655},{"STATION_CODE":"SAPE","LATITUDE":18.046223,"LONGITUDE":73.374394},{"STATION_CODE":"VEER","LATITUDE":18.105984,"LONGITUDE":73.334895},{"STATION_CODE":"GNO","LATITUDE":18.156138,"LONGITUDE":73.307995},{"STATION_CODE":"MNI","LATITUDE":18.241831,"LONGITUDE":73.281736},{"STATION_CODE":"INP","LATITUDE":18.292123,"LONGITUDE":73.247416},{"STATION_CODE":"KOL","LATITUDE":18.382279,"LONGITUDE":73.228307},{"STATION_CODE":"ROHA","LATITUDE":18.444123,"LONGITUDE":73.133762}]};
+let db, rawRows=[], filteredRows=[], signalMatches=[], stationChart=null, stationChartSecond=null, bftBptChart=null, reportCharts=[], stoppages=[], cumulativeMetres=[], journeyStartIndex=0, hasSeconds=true;
+const $=id=>document.getElementById(id);
+function setStatus(msg,type=''){ $('status').innerHTML=msg?`<div class="notice ${type}">${msg}</div>`:''; }
+function openDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open('KRCL_Speedometer_DB',2);req.onupgradeneeded=()=>{const d=req.result,tx=req.transaction,store=d.objectStoreNames.contains('masters')?tx.objectStore('masters'):d.createObjectStore('masters',{keyPath:'direction'});for(const direction of ['UP','DOWN'])store.put({direction,records:SEED[direction],updated:new Date().toISOString()});};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});}
+function dbGet(dir){return new Promise((resolve,reject)=>{const r=db.transaction('masters').objectStore('masters').get(dir);r.onsuccess=()=>resolve(r.result?.records||[]);r.onerror=()=>reject(r.error);});}
+function dbPut(dir,records){return new Promise((resolve,reject)=>{const tx=db.transaction('masters','readwrite');tx.objectStore('masters').put({direction:dir,records,updated:new Date().toISOString()});tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});}
+async function init(){try{db=await openDB();for(const dir of ['UP','DOWN']){const existing=await dbGet(dir);if(!existing.length)await dbPut(dir,SEED[dir]);} $('dbState').textContent='Ready';await refreshMaster();await populateStationDropdowns();}catch(e){$('dbState').textContent='Error';$('masterStatus').innerHTML='<div class="notice error">Browser database could not be opened: '+e.message+'</div>';}}
+async function populateStationDropdowns(){if(!db)return;const dir=$('direction').value,rows=await dbGet(dir);const codes=[...new Set(rows.map(r=>String(r.STATION_CODE||'').trim()).filter(Boolean))];for(const id of ['depStation','arrStation']){const el=$(id),old=el.value;el.innerHTML='<option value="">Select station</option>'+codes.map(c=>`<option value="${c}">${c}</option>`).join('');if(codes.includes(old))el.value=old;}}
+function norm(s){return String(s??'').trim().toLowerCase().replace(/[\s_]+/g,'');}
+function parseCsv(text){let rows=[],row=[],v='',q=false;for(let i=0;i<text.length;i++){let c=text[i];if(c==='"'){if(q&&text[i+1]==='"'){v+='"';i++;}else q=!q;}else if(c===','&&!q){row.push(v);v='';}else if((c==='\n'||c==='\r')&&!q){if(c==='\r'&&text[i+1]==='\n')i++;row.push(v);if(row.some(x=>x.trim()!==''))rows.push(row);row=[];v='';}else v+=c;}row.push(v);if(row.some(x=>x.trim()!==''))rows.push(row);if(!rows.length)return [];const headers=rows.shift().map(x=>x.replace(/^\uFEFF/,'').trim());return rows.map(r=>Object.fromEntries(headers.map((h,i)=>[h,(r[i]??'').trim()])));}
+function getVal(obj,names){const keys=Object.keys(obj);for(const n of names){const k=keys.find(x=>norm(x)===norm(n));if(k!==undefined)return obj[k];}return '';}
+function parseTimestamp(s,dateFallback){s=String(s??'').trim();if(!s)return null;let m=s.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})[ T](\d{1,2}):(\d{2})(?::(\d{2})(?:\.(\d+))?)?$/);if(m)return new Date(+m[3],+m[2]-1,+m[1],+m[4],+m[5],+(m[6]||0),m[7]?+('0.'+m[7])*1000:0);m=s.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})[ T](\d{1,2}):(\d{2})(?::(\d{2})(?:\.(\d+))?)?$/);if(m)return new Date(+m[1],+m[2]-1,+m[3],+m[4],+m[5],+(m[6]||0),m[7]?+('0.'+m[7])*1000:0);m=s.match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?$/);if(m&&dateFallback){const d=new Date(dateFallback);d.setHours(+m[1],+m[2],+(m[3]||0),0);return d;}const d=new Date(s);return isNaN(d)?null:d;}
+function parseClock(s){const m=String(s||'').trim().match(/^([01]?\d|2[0-3]):([0-5]\d)$/);if(!m)return null;return [+m[1],+m[2],0];}
+function haversine(a,b,c,d){const R=6371000,rad=x=>x*Math.PI/180,dl=rad(c-a),dn=rad(d-b);const z=Math.sin(dl/2)**2+Math.cos(rad(a))*Math.cos(rad(c))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(z));}
+function fmt(d){return d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',hour12:false});}
+function csvRowsToObjects(text){const arr=parseCsv(text);if(!arr.length)throw Error('CSV is empty or unreadable.');const required=['Device Id','Logging Time','Latitude','Longitude','Speed','distFromPrevLatLng','distFromSpeed','last/cur stationCode'];const h=Object.keys(arr[0]);const missing=required.filter(x=>!h.some(y=>norm(y)===norm(x)));if(missing.length)throw Error('Missing required columns: '+missing.join(', '));return arr;}
+$('csvFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f){$('fileInfo').textContent='No CSV selected.';return;}try{const txt=await f.text();rawRows=csvRowsToObjects(txt);const first=getVal(rawRows[0],['Logging Time']);hasSeconds=/:\d{2}:\d{2}/.test(first);$('fileInfo').textContent=`${f.name} · ${rawRows.length.toLocaleString()} rows · sample timestamp: ${first}`;setStatus('CSV loaded. Enter departure and arrival times, then run analysis.','success');}catch(err){rawRows=[];$('fileInfo').textContent='File validation failed.';setStatus(err.message,'error');}});
+$('runBtn').addEventListener('click',runAnalysis);
+function analysisFileBaseName(){
+ const part=value=>String(value||'').trim().replace(/[<>:"\/\\|?*\x00-\x1F]/g,'').replace(/\s+/g,' ').replace(/[. ]+$/,'');
+ return ['RTIS SPM Analysis',part($('lpName').value)||'LP',part($('trainNo').value)||'TRAIN',part($('runDate').value)||'DATE'].join(' ');
+}
+function printAnalysisReport(abstractOnly){
+ if(!$('results')||$('results').classList.contains('hidden')){alert('Please RUN ANALYSIS first, then print the report.');return;}
+ const originalTitle=document.title;document.body.classList.add('report-only-print');document.body.classList.toggle('report-abstract-print',abstractOnly);document.title=analysisFileBaseName();
+ document.querySelectorAll('#printReport .abstract-last-page').forEach(page=>page.classList.remove('abstract-last-page'));
+ if(abstractOnly){const pages=[...document.querySelectorAll('#printReport .page-comparison')];const finalPage=pages.at(-1)||document.querySelector('#printReport .page-brake')||document.querySelector('#printReport .page-signals')||document.querySelector('#printReport .page-overview');finalPage?.classList.add('abstract-last-page');}
+ if(window.Chart)document.querySelectorAll('#printReport canvas').forEach(canvas=>{const chart=Chart.getChart(canvas);if(chart){chart.resize();chart.update('none');}});
+ const finish=()=>{document.body.classList.remove('report-only-print','report-abstract-print');document.querySelectorAll('#printReport .abstract-last-page').forEach(page=>page.classList.remove('abstract-last-page'));document.title=originalTitle;window.removeEventListener('afterprint',finish);};
+ window.addEventListener('afterprint',finish);requestAnimationFrame(()=>requestAnimationFrame(()=>window.print()));
+}
+$('printAllWebpageBtn').addEventListener('click',()=>printAnalysisReport(false));
+$('printAbstractBtn').addEventListener('click',()=>printAnalysisReport(true));
+$('direction').addEventListener('change',populateStationDropdowns);
+async function runAnalysis(){try{setStatus('');if(!rawRows.length)throw Error('Please upload a valid per-second CSV file.');const dep=parseClock($('depTime').value),arr=parseClock($('arrTime').value);if(!dep||!arr)throw Error('Enter departure and arrival time in HH:MM format.');if(!$('runDate').value)throw Error('Select Date of Run.');if(!$('depStation').value||!$('arrStation').value)throw Error('Select departure and arrival stations from the dropdowns.');const date=new Date($('runDate').value+'T00:00:00');const depD=new Date(date);depD.setHours(...dep);const arrD=new Date(date);arrD.setHours(...arr);if(arrD<depD)arrD.setDate(arrD.getDate()+1);const start=new Date(depD.getTime()-300000),end=new Date(arrD.getTime()+300000);const parsed=rawRows.map((r,i)=>({r,i,t:parseTimestamp(getVal(r,['Logging Time']),date)})).filter(x=>x.t);if(!parsed.length)throw Error('No readable timestamps found in CSV.');const exact=parsed.some(x=>/:\d{2}:\d{2}/.test(String(getVal(x.r,['Logging Time']))));hasSeconds=exact;filteredRows=parsed.filter(x=>x.t>=start&&x.t<=end).sort((a,b)=>a.t-b.t).map(x=>({...x.r,__time:x.t,__sourceRow:x.i+2}));journeyStartIndex=filteredRows.findIndex(r=>r.__time>=depD);if(journeyStartIndex<0)journeyStartIndex=0;if(!filteredRows.length)throw Error('No records found in the selected time window. Check run date and DEP/ARR times.');const dir=$('direction').value,masters=await dbGet(dir);if(!masters.length)throw Error('No '+dir+' master records found. Ask the administrator to check the master data.');const tol=10;const points=masters.map(m=>({code:String(getVal(m,['STATION_CODE'])).trim(),name:String(getVal(m,['STATION_NAME','STATION NAME','Station Name','NAME'])||getVal(m,['STATION_CODE'])).trim(),lat:Number(getVal(m,['LATITUDE'])),lon:Number(getVal(m,['LONGITUDE']))})).filter(p=>p.code&&Number.isFinite(p.lat)&&Number.isFinite(p.lon));const hits=[];for(let i=0;i<filteredRows.length;i++){const r=filteredRows[i],lat=Number(getVal(r,['Latitude'])),lon=Number(getVal(r,['Longitude']));if(!Number.isFinite(lat)||!Number.isFinite(lon))continue;let best=null;for(const p of points){const dist=haversine(lat,lon,p.lat,p.lon);if(!best||dist<best.dist)best={...p,dist};}if(best&&best.dist<=tol)hits.push({index:i,code:best.code,stationName:best.name||best.code,lat:best.lat,lon:best.lon,dist:best.dist,time:r.__time,speed:Number(getVal(r,['Speed']))||0});}
+// Reduce adjacent hits to one closest row per continuous station encounter, retaining repeated later encounters.
+signalMatches=[];let j=0;while(j<hits.length){let k=j+1,best=hits[j];while(k<hits.length&&hits[k].code===hits[k-1].code&&hits[k].index-hits[k-1].index<=3){if(hits[k].dist<best.dist)best=hits[k];k++;}signalMatches.push(best);j=k;}
+signalMatches=signalMatches.filter(isStoppingHome);
+$('results').classList.remove('hidden');renderJourneyDetails();renderStationChart();renderExtendedAnalysis();renderSignals();$('results').scrollIntoView({behavior:'smooth'});setStatus(`Analysis completed: ${filteredRows.length.toLocaleString()} records filtered; ${signalMatches.length} stopping Home Signal(s) identified.`,'success');
+}catch(e){setStatus(e.message,'error');}}
+function isStoppingHome(h){let zeros=0,metres=0;for(let i=h.index;i<filteredRows.length;i++){const r=filteredRows[i];if(i>h.index)metres+=Math.max(0,Number(getVal(r,['distFromPrevLatLng']))||0);const sp=Number(getVal(r,['Speed']));if(Number.isFinite(sp)&&sp<=0.5)zeros++;else zeros=0;if(zeros>=3)return true;if(metres>5000)break;}return false;}
+function renderJourneyDetails(){
+ const body=$('journeyDetailsTable').querySelector('tbody');body.innerHTML='';
+ const rows=[
+ ['Train No',$('trainNo').value],['Date of Run',$('runDate').value],['Loco No / Base',$('locoNo').value],
+ ['LP Name',$('lpName').value],['ALP Name',$('alpName').value],['Nominated CLI',$('cliName').value],
+ ['Direction',$('direction').value],['Train Type',$('trainType').value],['MPS',$('mps').value],
+ ['Departure',$('depStation').value+' '+$('depTime').value],['Arrival',$('arrStation').value+' '+$('arrTime').value],
+ ['Analysed By / Date',$('analysedBy').value+' / '+$('analysedDate').value]
+ ];
+ rows.forEach(([k,v])=>{const tr=document.createElement('tr');[k,v||'—'].forEach(x=>{const td=document.createElement('td');td.textContent=x;tr.appendChild(td);});body.appendChild(tr);});
+}
+function getMps(){const v=Number($('mps').value);return Number.isFinite(v)&&v>0?v:null;}
+function generatedCliRemarks(){
+ const lines=[],mps=getMps();
+ if(mps){let start=-1;const episodes=[];for(let i=0;i<filteredRows.length;i++){const over=speedAt(i)!==null&&speedAt(i)>mps;if(over&&start<0)start=i;if((!over||i===filteredRows.length-1)&&start>=0){const end=over&&i===filteredRows.length-1?i:i-1;const dt=Math.max(0,(filteredRows[end].__time-filteredRows[start].__time)/1000);let interval=1;if(filteredRows.length>1){const ds=[];for(let k=Math.max(1,start);k<=Math.min(end+1,filteredRows.length-1);k++){const z=(filteredRows[k].__time-filteredRows[k-1].__time)/1000;if(z>0&&z<10)ds.push(z);}if(ds.length)interval=ds.sort((a,b)=>a-b)[Math.floor(ds.length/2)];}const duration=dt+interval;let metres=0;for(let k=start+1;k<=end;k++)metres+=Math.max(0,(cumulativeMetres[k]||0)-(cumulativeMetres[k-1]||0));if(duration>=5)episodes.push({start,end,duration,km:metres/1000,max:Math.max(...filteredRows.slice(start,end+1).map(r=>Number(getVal(r,['Speed']))||0))});start=-1;}}
+ if(episodes.length){lines.push(`MPS OVERSPEEDING (MPS ${mps} km/h):`);episodes.forEach((e,i)=>lines.push(`${i+1}. ${e.km.toFixed(2)} km travelled above MPS from ${fmt(filteredRows[e.start].__time)} to ${fmt(filteredRows[e.end].__time)}; duration ${Math.round(e.duration)} sec; maximum speed ${e.max.toFixed(1)} km/h.`));}else lines.push(`MPS CHECK: No overspeeding episode of 5 seconds or more above ${mps} km/h was detected.`);
+ }else lines.push('MPS overspeeding remarks not generated: enter a valid MPS value.');
+ const limit=$('trainType').value==='GOODS'?40:60;const overHomes=homeSignalDetailRows().filter(r=>r.h.speed>limit);
+ if(overHomes.length){lines.push(`STOPPING HOME SIGNAL SPEED ABOVE THRESHOLD (${limit} km/h):`);overHomes.forEach((r,i)=>lines.push(`${i+1}. ${r.stationName}: Home Speed ${r.h.speed.toFixed(1)} km/h at ${fmt(r.h.time)}, exceeding threshold ${limit} km/h.`));}else lines.push(`STOPPING HOME SIGNAL CHECK: No Home Signal speed exceeded the ${limit} km/h threshold.`);
+ return [...new Set(lines)].join('\n');
+}
+function refreshAutoCliRemarks(){const box=$('cliRemark');if(!box)return;const manual=box.dataset.manualRemark||'';const auto=generatedCliRemarks();box.value=[auto,manual].filter(Boolean).join('\n\n');}
+function renderStationChartUnsafe(){
+ if(stationChart)stationChart.destroy();if(stationChartSecond){stationChartSecond.destroy();stationChartSecond=null;}
+ const threshold=$('trainType').value==='GOODS'?40:60;
+ const labels=filteredRows.map((r,i)=>{
+   const code=String(getVal(r,['last/cur stationCode','stationCode','STATION_CODE'])||'').trim();
+   const prev=i?String(getVal(filteredRows[i-1],['last/cur stationCode','stationCode','STATION_CODE'])||'').trim():'';
+   return code&&code!==prev?code:'';
+ });
+ const runSpeeds=mpsProfileSpeeds();
+ const homeSpeeds=filteredRows.map(()=>null), homeColors=filteredRows.map(()=>'#ed8b00');
+ signalMatches.forEach(h=>{if(h.index>=0&&h.index<homeSpeeds.length&&runSpeeds[h.index]!==null){homeSpeeds[h.index]=h.speed;homeColors[h.index]=h.speed>threshold?'#d62828':'#ed8b00';}});
+ const calloutPlugin={id:'homeSignalCallouts',afterDatasetsDraw(chart){
+   const ctx=chart.ctx,meta=chart.getDatasetMeta(1);ctx.save();
+   ctx.font='bold 10px Segoe UI, Arial';ctx.textAlign='center';ctx.textBaseline='bottom';
+   signalMatches.forEach(h=>{const point=meta.data[h.index];if(!point||!Number.isFinite(point.x)||!Number.isFinite(point.y))return;
+     const over=h.speed>threshold;ctx.fillStyle=over?'#c62828':'#8a4b00';
+     ctx.fillText(`${h.code} ${h.speed.toFixed(1)} km/h`,point.x,point.y-11);
+   });ctx.restore();
+ }};
+
+ const midpoint=Math.ceil(filteredRows.length/2);
+ const buildHalf=(from,to,canvasId)=>{
+   const halfLabels=labels.slice(from,to),halfSpeeds=runSpeeds.slice(from,to),halfHomes=homeSpeeds.slice(from,to),halfColors=homeColors.slice(from,to);
+   const halfPlugin={id:'homeSignalCallouts'+from,afterDatasetsDraw(chart){
+     const ctx=chart.ctx,meta=chart.getDatasetMeta(1);ctx.save();ctx.font='bold 10px Segoe UI, Arial';ctx.textAlign='center';ctx.textBaseline='bottom';
+     signalMatches.filter(h=>h.index>=from&&h.index<to).forEach(h=>{const point=meta.data[h.index-from];if(!point||!Number.isFinite(point.x)||!Number.isFinite(point.y))return;ctx.fillStyle=h.speed>threshold?'#c62828':'#8a4b00';ctx.fillText(`${h.code} ${h.speed.toFixed(1)} km/h`,point.x,point.y-11);});ctx.restore();
+   }};
+   return new Chart($(canvasId),{type:'line',plugins:[halfPlugin],data:{labels:halfLabels,datasets:[
+     {label:'Whole-run speed (km/h)',data:halfSpeeds,borderColor:'#1769aa',segment:{borderColor:ctx=>{const mps=Number($('mps').value);return Number.isFinite(mps)&&mps>0&&(ctx.p0.parsed.y>mps||ctx.p1.parsed.y>mps)?'#d62828':'#1769aa';}},backgroundColor:'rgba(23,105,170,.08)',pointRadius:0,pointHoverRadius:3,borderWidth:2.85,tension:0,spanGaps:false},
+     {label:'Home Signal speed (km/h)',data:halfHomes,borderColor:'#ed8b00',backgroundColor:halfColors,pointBackgroundColor:halfColors,pointBorderColor:halfColors,pointRadius:halfHomes.map(v=>v===null?0:6),pointHoverRadius:8,showLine:false,spanGaps:false}
+   ]},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'nearest',intersect:false},plugins:{legend:{display:true},tooltip:{callbacks:{
+     title:(items)=>{const i=items[0]?.dataIndex+from;return i===undefined?'':`${String(getVal(filteredRows[i],['last/cur stationCode','stationCode','STATION_CODE'])||'Station not tagged')} · ${fmt(filteredRows[i].__time)}`;},
+     label:(ctx)=>{if(ctx.datasetIndex===1){const h=signalMatches.find(x=>x.index===ctx.dataIndex+from);return h?`Home Signal: ${h.speed.toFixed(1)} km/h · GPS error ${h.dist.toFixed(1)} m`:'Home Signal';}return `Speed: ${Number(ctx.raw).toFixed(1)} km/h`;}
+   }}},scales:{x:{title:{display:true,text:'Station (per-second analyser station code)'},ticks:{autoSkip:true,maxTicksLimit:22,maxRotation:45,minRotation:0,font:{size:12,weight:'bold'}}},y:{type:'linear',beginAtZero:true,min:0,max:140,grace:0,ticks:{stepSize:20,autoSkip:false},title:{display:true,text:'Speed (km/h)'}}}}});
+ };
+ stationChart=buildHalf(0,midpoint,'stationChart');
+ stationChartSecond=buildHalf(midpoint,filteredRows.length,'stationChartSecond');
+
+}
+function renderStationChart(){
+ try{renderStationChartUnsafe();}
+ catch(e){const c=$('stationChart');if(c&&c.parentElement)c.parentElement.insertAdjacentHTML('beforeend',`<div class="notice error">Speed vs Station chart could not be drawn: ${String(e.message||e)}</div>`);}
+}
+function speedAt(i){const v=Number(getVal(filteredRows[i]||{},['Speed']));return Number.isFinite(v)?v:null;}
+function mpsProfileSpeeds(){
+ const speeds=filteredRows.map((r,i)=>speedAt(i)),mps=getMps();if(!mps)return speeds;
+ const sampleInterval=(a,b)=>{const gaps=[];for(let k=Math.max(1,a);k<=Math.min(filteredRows.length-1,b+1);k++){const d=(filteredRows[k].__time-filteredRows[k-1].__time)/1000;if(d>0&&d<10)gaps.push(d);}if(!gaps.length)return 1;gaps.sort((x,y)=>x-y);return gaps[Math.floor(gaps.length/2)];};
+ for(let i=0;i<speeds.length;){if(speeds[i]===null||speeds[i]<=mps){i++;continue;}const start=i;while(i+1<speeds.length&&speeds[i+1]!==null&&speeds[i+1]>mps)i++;const end=i,duration=Math.max(0,(filteredRows[end].__time-filteredRows[start].__time)/1000)+sampleInterval(start,end);if(duration<5)for(let k=start;k<=end;k++)speeds[k]=null;i++;}
+ return speeds;
+}
+function buildCumulative(){cumulativeMetres=Array(filteredRows.length).fill(0);for(let i=1;i<filteredRows.length;i++){let d=Number(getVal(filteredRows[i],['distFromPrevLatLng']));if(!Number.isFinite(d)||d<0||d>1000){const a=Number(getVal(filteredRows[i-1],['Latitude'])),b=Number(getVal(filteredRows[i-1],['Longitude'])),c=Number(getVal(filteredRows[i],['Latitude'])),e=Number(getVal(filteredRows[i],['Longitude']));d=[a,b,c,e].every(Number.isFinite)?haversine(a,b,c,e):0;}cumulativeMetres[i]=cumulativeMetres[i-1]+d;} }
+function nearestIndexAtDistance(target){let lo=0,hi=cumulativeMetres.length-1;while(lo<hi){const mid=(lo+hi)>>1;if(cumulativeMetres[mid]<target)lo=mid+1;else hi=mid;}if(lo>0&&Math.abs(cumulativeMetres[lo-1]-target)<Math.abs(cumulativeMetres[lo]-target))return lo-1;return lo;}
+function detectBrakeEvents(){const base=cumulativeMetres[journeyStartIndex]||0,km=cumulativeMetres.map(v=>(v-base)/1000),type=$('trainType').value;let bft=null,bpt=null;for(let i=journeyStartIndex;i<filteredRows.length&&km[i]<=10;i++){const v=speedAt(i);if(v===null)continue;if(!bft&&v>=12&&v<=15){for(let j=i+1;j<filteredRows.length&&km[j]<=10;j++){const w=speedAt(j);if(w!==null&&w<10){bft={start:i,end:j,startKm:km[i],endKm:km[j],startSpeed:v,endSpeed:w};break;}}}const startLimit=type==='GOODS'?35:55,endLimit=type==='GOODS'?25:35;if(!bpt&&v>startLimit){for(let j=i+1;j<filteredRows.length&&km[j]<=10;j++){const w=speedAt(j);if(w!==null&&w<=endLimit){bpt={start:i,end:j,startKm:km[i],endKm:km[j],startSpeed:v,endSpeed:w};break;}}}if(bft&&bpt)break;}if(bpt){let peakIndex=bpt.start,peakSpeed=speedAt(peakIndex);for(let i=bpt.start+1;i<=bpt.end;i++){const v=speedAt(i);if(v!==null&&v>peakSpeed){peakIndex=i;peakSpeed=v;}}bpt.start=peakIndex;bpt.startKm=km[peakIndex];bpt.startSpeed=peakSpeed;}return {bft,bpt,km};}
+function detectStops(){const out=[];let i=0;while(i<filteredRows.length){if(speedAt(i)===0){const start=i;let j=i;while(j+1<filteredRows.length&&speedAt(j+1)===0)j++;if(start>0&&speedAt(start-1)>0){const station=String(getVal(filteredRows[start],['last/cur stationCode','stationCode','STATION_CODE'])||getVal(filteredRows[start-1],['last/cur stationCode','stationCode','STATION_CODE'])||'').trim();const home=signalMatches.filter(h=>h.index<=start&&h.index>=0&&cumulativeMetres[start]-cumulativeMetres[h.index]<=2000).sort((a,b)=>b.index-a.index)[0]||null;const dep=String($('depStation')?.value||'').trim().toUpperCase();
+    if(!dep||String(station||'').trim().toUpperCase()!==dep){
+     out.push({index:start,lastZero:j,station:station||'—',time:filteredRows[start].__time,home});
+    }}i=j+1;}else i++;}return out;}
+function sampleBeforeStop(stopIndex,metres){const target=cumulativeMetres[stopIndex]-metres;if(target<cumulativeMetres[0])return null;const idx=nearestIndexAtDistance(target);return {index:idx,speed:speedAt(idx),actualMetres:cumulativeMetres[stopIndex]-cumulativeMetres[idx]};}
+function homeSignalDetailRows(){
+ const homeDistances=[2000,1000,500,200,100,50],stopDistances=[2000,1500,1000,500,200,100,50];
+ return signalMatches.filter(h=>stoppages.some(stop=>stop.home&&stop.home.index===h.index)).map(h=>{
+   const linkedStop=stoppages.find(stop=>stop.home&&stop.home.index===h.index)||null;
+   const fromHome=homeDistances.map(d=>{const x=sampleBeforeStop(h.index,d);return x&&x.speed!==null?x.speed.toFixed(1):'—';});
+   const fromStop=linkedStop?stopDistances.map(d=>{const x=sampleBeforeStop(linkedStop.index,d);return x&&x.speed!==null?x.speed.toFixed(1):'—';}):stopDistances.map(()=> '—');
+   return {h,stationName:h.stationName||h.code,fromHome,fromStop,twenty:'—',linkedStop};
+ });
+}
+function destroyReportCharts(){reportCharts.forEach(c=>{try{c.destroy()}catch(e){}});reportCharts=[];if(bftBptChart){bftBptChart.destroy();bftBptChart=null;}}
+function makeChart(canvas,config){if(!window.Chart||!canvas)return null;try{const c=new Chart(canvas,config);reportCharts.push(c);return c;}catch(e){const note=document.createElement('div');note.className='notice error';note.textContent='Chart could not be drawn: '+(e.message||e);canvas.parentElement?.appendChild(note);return null;}}
+function renderExtendedAnalysis(){
+ destroyReportCharts();buildCumulative();const brake=detectBrakeEvents();
+ const depCode=String($('depStation')?.value||'').trim().toUpperCase().replace(/[^A-Z0-9]/g,'');
+ stoppages=detectStops().filter(st=>{
+   const stopCode=String(st.station||'').trim().toUpperCase().replace(/[^A-Z0-9]/g,'');
+   return !depCode||stopCode!==depCode;
+ });
+ try{renderBrakeChart(brake);}catch(e){console.error(e);}
+ try{renderStopSummary();}catch(e){console.error(e);}
+ try{renderStopCharts();}catch(e){console.error(e);}
+ try{renderMultipleCharts();}catch(e){console.error(e);}
+ try{refreshAutoCliRemarks();buildPrintableReport(brake);}catch(e){
+   const host=$('printReport');host.innerHTML='<section class="print-page"><h2 class="report-page-title">COMPLETE ANALYSIS REPORT</h2><div class="notice error">The report layout encountered an error: '+String(e.message||e)+'</div><p>Please review the analysis panels above. You can still use the Excel download.</p></section>';
+   console.error('Printable report generation failed',e);
+ }
+ $('printReport').style.display='block';
+}
+function brakeScaleMax(maxSpeed){return Math.max(100,Math.ceil(maxSpeed/10)*10);}
+function bptPeakMark(event,distanceAt){if(!event)return null;let index=event.start,peak=speedAt(index);for(let i=event.start+1;i<=event.end;i++){const speed=speedAt(i);if(speed!==null&&speed>peak){index=i;peak=speed;}}return {x:distanceAt(index),y:peak,label:'BPT START'};}
+function brakeCalloutPlugin(id,marks){
+ return {id,afterDatasetsDraw(chart){
+  const meta=chart.getDatasetMeta(1),ctx=chart.ctx,area=chart.chartArea;ctx.save();
+  ctx.font='bold 12px Arial';ctx.textAlign='center';ctx.textBaseline='middle';
+  marks.forEach((mark,i)=>{
+   const point=meta.data[i];if(!point||!Number.isFinite(point.x)||!Number.isFinite(point.y))return;
+   const label=mark.label+' '+Math.round(mark.y)+' KMPH',w=ctx.measureText(label).width+20,h=28;
+   const x=Math.max(area.left+2,Math.min(area.right-w-2,point.x-w/2)),y=Math.max(3,point.y-h-18),cx=Math.max(x+12,Math.min(x+w-12,point.x));
+   ctx.beginPath();ctx.moveTo(x+8,y);ctx.lineTo(x+w-8,y);ctx.quadraticCurveTo(x+w,y,x+w,y+8);ctx.lineTo(x+w,y+h-8);ctx.quadraticCurveTo(x+w,y+h,x+w-8,y+h);ctx.lineTo(cx+7,y+h);ctx.lineTo(point.x,point.y-3);ctx.lineTo(cx-7,y+h);ctx.lineTo(x+8,y+h);ctx.quadraticCurveTo(x,y+h,x,y+h-8);ctx.lineTo(x,y+8);ctx.quadraticCurveTo(x,y,x+8,y);ctx.closePath();ctx.fillStyle='#111827';ctx.fill();
+   ctx.fillStyle='#fff';ctx.fillText(label,x+w/2,y+h/2);ctx.restore();ctx.save();ctx.font='bold 12px Arial';ctx.textAlign='center';ctx.textBaseline='middle';
+  });ctx.restore();
+ }};
+}
+function brakeChartOptions(maxSpeed){return {responsive:true,maintainAspectRatio:false,animation:false,parsing:false,layout:{padding:{top:38,left:6,right:6}},scales:{
+ x:{type:'linear',min:0,max:10,ticks:{stepSize:.25,autoSkip:true,maxTicksLimit:42,maxRotation:55,minRotation:0,callback:v=>Number(v).toFixed(2),font:{size:9,weight:'bold'}},title:{display:true,text:'Distance from Start (km)',font:{size:12,weight:'bold'}}},
+ y:{type:'linear',beginAtZero:true,min:0,max:brakeScaleMax(maxSpeed),grace:0,ticks:{stepSize:10,autoSkip:false,font:{size:11,weight:'bold'}},grid:{color:'rgba(32,60,80,.16)',lineWidth:1},title:{display:true,text:'Speed (km/h)',font:{size:12,weight:'bold'}}}},
+ plugins:{legend:{position:'top',align:'center',labels:{filter:item=>item.datasetIndex===0,font:{size:11,weight:'bold'},boxWidth:34}},tooltip:{callbacks:{label:c=>'Speed '+Number(c.parsed.y).toFixed(1)+' km/h at '+Number(c.parsed.x).toFixed(2)+' km'}}}};}
+function renderBrakeChartUnsafe(info){
+ const vals=filteredRows.map((r,i)=>info.km[i]>=0&&info.km[i]<=10?speedAt(i):null),bft=info.bft,bpt=info.bpt,marks=[];
+ if(bft)marks.push({x:bft.startKm,y:bft.startSpeed,label:'BFT START'});
+ const bptMark=bptPeakMark(bpt,i=>info.km[i]);if(bptMark)marks.push(bptMark);
+ const maxSpeed=vals.reduce((m,v)=>v===null?m:Math.max(m,v),100);
+ const points=vals.map((v,i)=>v===null?null:{x:info.km[i],y:v});
+ const plugin=brakeCalloutPlugin('brakeStartCallouts',marks);
+ bftBptChart=new Chart($('bftBptChart'),{type:'line',plugins:[plugin],data:{datasets:[
+  {label:'Speed (km/h)',data:points,borderColor:'#0b63e5',backgroundColor:'#0b63e5',pointRadius:0,borderWidth:2.8,tension:0,spanGaps:false},
+  {type:'scatter',label:'Start callouts',data:marks.map(p=>({x:p.x,y:p.y})),pointRadius:0,pointHitRadius:0,showLine:false}
+ ]},options:brakeChartOptions(maxSpeed)});
+ const body=$('bftBptTable').querySelector('tbody');body.innerHTML='';[['BFT',bft],['BPT',bpt]].forEach(([name,x])=>{const tr=document.createElement('tr');const cells=x?[name,x.startKm.toFixed(3),x.startSpeed.toFixed(1),x.endKm.toFixed(3),x.endSpeed.toFixed(1),name+' OK']: [name,'—','—','—','—','Not detected'];cells.forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td);});body.appendChild(tr);});}
+function renderBrakeChart(info){
+ try{renderBrakeChartUnsafe(info);}
+ catch(e){
+   const c=$('bftBptChart');if(c&&c.parentElement)c.parentElement.insertAdjacentHTML('beforeend',`<div class="notice error">BFT/BPT chart could not be drawn: ${String(e.message||e)}</div>`);
+   const body=$('bftBptTable')?.querySelector('tbody');if(body&&!body.children.length){body.innerHTML='<tr><td colspan="6">Chart unavailable; analysis table could not be generated.</td></tr>';}
+ }
+}
+function renderStopSummary(){const body=$('stopSummaryTable').querySelector('tbody');body.innerHTML='';const distances=[2000,1500,1000,500,200,100,50,20];stoppages.forEach((s,i)=>{const values=distances.map(d=>sampleBeforeStop(s.index,d));const tr=document.createElement('tr');const cells=[i+1,s.station,fmt(s.time),s.home?s.home.speed.toFixed(1):'—',...values.map(x=>x&&x.speed!==null?x.speed.toFixed(1):'—')];cells.forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td);});body.appendChild(tr);});if(!stoppages.length)body.innerHTML='<tr><td colspan="12">No zero-speed stoppages detected.</td></tr>'; }
+function stopChartConfig(stop){const series=[];for(let x=0;x<=2000;x+=100){const s=sampleBeforeStop(stop.index,2000-x);series.push({x,y:s?s.speed:null});}const hs=stop.home?[{x:2000-(cumulativeMetres[stop.index]-cumulativeMetres[stop.home.index]),y:stop.home.speed,home:stop.home}]:[];const plugin={id:'homeArrow'+stop.index,afterDatasetsDraw(ch){if(!hs.length)return;const meta=ch.getDatasetMeta(1),pt=meta.data[0];if(!pt)return;const ctx=ch.ctx;ctx.save();ctx.strokeStyle='#d62828';ctx.fillStyle='#d62828';ctx.lineWidth=4.5;ctx.beginPath();ctx.moveTo(pt.x,pt.y-34);ctx.lineTo(pt.x,pt.y-8);ctx.stroke();ctx.beginPath();ctx.moveTo(pt.x-8,pt.y-18);ctx.lineTo(pt.x,pt.y-28);ctx.lineTo(pt.x+8,pt.y-18);ctx.closePath();ctx.fill();ctx.font='bold 11px Arial';ctx.textAlign='center';ctx.fillText(`HOME ${stop.home.code} · ${stop.home.speed.toFixed(1)} km/h`,pt.x,pt.y-40);ctx.restore();}};return {type:'line',plugins:[plugin],data:{datasets:[{label:'Speed (km/h)',data:series,borderColor:'#1769aa',backgroundColor:'rgba(23,105,170,.08)',pointRadius:0,borderWidth:2.25,tension:0,spanGaps:false},{type:'scatter',label:'Home Signal',data:hs,pointRadius:0,backgroundColor:'#d62828'}]},options:{responsive:false,maintainAspectRatio:false,animation:false,parsing:false,scales:{x:{type:'linear',min:0,max:2000,ticks:{stepSize:200,callback:v=>(2000-Number(v)).toLocaleString('en-IN')},title:{display:true,text:'Distance before stoppage (m)'}},y:{type:'linear',beginAtZero:true,min:0,max:140,suggestedMin:0,suggestedMax:140,grace:0,ticks:{stepSize:20,autoSkip:false},title:{display:true,text:'Speed (km/h)'}}},plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>`${c.dataset.label}: ${Number(c.parsed.y).toFixed(1)} km/h`}}}}};}
+function renderStopCharts(){
+ const host=$('stopChartsScreen');host.innerHTML='';
+ for(let start=0;start<stoppages.length;start+=4){
+  const subset=stoppages.slice(start,start+4),pg=document.createElement('section');
+  pg.className='screen-chart-page screen-stop-page';
+  pg.innerHTML=`<h3>INDIVIDUAL STOPPING CHARTS – ${start+1} TO ${start+subset.length}</h3><div class="screen-stop-grid"></div>`;
+  const grid=pg.querySelector('.screen-stop-grid');host.appendChild(pg);
+  subset.forEach((st,j)=>{const idx=start+j,wrap=document.createElement('div');wrap.className='report-chart';wrap.innerHTML=`<h3>Stop ${idx+1} · ${st.station} · ${fmt(st.time)}</h3><canvas id="screenStop${idx}"></canvas>`;grid.appendChild(wrap);makeChart(wrap.querySelector('canvas'),stopChartConfig(st));});
+ }
+ if(!stoppages.length)host.textContent='No eligible stoppages found after excluding the departure station.';
+}
+function renderMultipleCharts(){
+ const host=$('multiChartsScreen');host.innerHTML='';
+ const groups=[];
+ for(let start=0;start<stoppages.length;start+=5)groups.push({start,group:stoppages.slice(start,start+5)});
+ for(let pageStart=0;pageStart<groups.length;pageStart+=4){
+  const pageGroups=groups.slice(pageStart,pageStart+4),pg=document.createElement('section');
+  pg.className='screen-chart-page screen-multi-page';
+  pg.innerHTML=`<h3>MULTIPLE STOPPAGE COMPARISON – CHARTS ${pageStart+1} TO ${pageStart+pageGroups.length}</h3><div class="screen-multi-grid"></div>`;
+  const grid=pg.querySelector('.screen-multi-grid');host.appendChild(pg);
+  pageGroups.forEach(({start,group})=>{
+   const wrap=document.createElement('div');wrap.className='report-chart';
+   wrap.innerHTML=`<h3>Stoppages ${start+1}–${start+group.length} comparison</h3><canvas id="multiStop${start}"></canvas><p class="report-note">${group.map((st,i)=>`<span style="color:${chartColor(start+i)}">■ Stop ${start+i+1}: ${st.station}</span>`).join(' &nbsp; | &nbsp; ')}</p>`;
+   grid.appendChild(wrap);
+   const datasets=group.map((st,i)=>({label:`Stop ${start+i+1} · ${st.station}`,data:Array.from({length:11},(_,k)=>{const xdist=k*200,x=sampleBeforeStop(st.index,2000-xdist);return {x:xdist,y:x?x.speed:null};}),borderColor:chartColor(start+i),backgroundColor:chartColor(start+i),pointRadius:1.5,borderWidth:2.25,tension:0,spanGaps:false}));
+   makeChart(wrap.querySelector('canvas'),{type:'line',data:{datasets},options:{responsive:false,maintainAspectRatio:false,animation:false,parsing:false,scales:{x:{type:'linear',min:0,max:2000,ticks:{stepSize:200,callback:v=>(2000-Number(v)).toLocaleString('en-IN')},title:{display:true,text:'Distance before stoppage (m)'}},y:{type:'linear',beginAtZero:true,min:0,max:140,suggestedMin:0,suggestedMax:140,grace:0,ticks:{stepSize:10,autoSkip:false},title:{display:true,text:'Speed (km/h)'}}},plugins:{legend:{position:'bottom',labels:{boxWidth:10,font:{size:12,weight:'bold'}}}}}});
+  });
+ }
+ if(!stoppages.length)host.textContent='No eligible stoppages found after excluding the departure station.';
+}
+function chartColor(i){return ['#1769aa','#d1495b','#16834b','#8a5cc2','#d18b00','#008b8b','#7a6a53','#506c8b','#b14e9a','#687d27','#cf6332','#52616b'][i%12];}
+
+function renderPrintBrakeChart(brake){
+ const canvas=$('printBrakeChart');if(!canvas)return;const marks=[];
+ if(brake.bft)marks.push({x:brake.bft.startKm,y:brake.bft.startSpeed,label:'BFT START'});
+ const base=cumulativeMetres[journeyStartIndex]||0;
+ const bptMark=bptPeakMark(brake.bpt,i=>(cumulativeMetres[i]-base)/1000);if(bptMark)marks.push(bptMark);
+ const points=filteredRows.map((r,i)=>{const km=(cumulativeMetres[i]-base)/1000;return {x:km,y:km>=0&&km<=10?speedAt(i):null};});
+ const maxSpeed=points.reduce((m,p)=>p.y===null?m:Math.max(m,p.y),100);
+ const plugin=brakeCalloutPlugin('printBrakeStartCallouts',marks);
+ makeChart(canvas,{type:'line',plugins:[plugin],data:{datasets:[
+  {label:'Speed (km/h)',data:points,borderColor:'#0b63e5',backgroundColor:'#0b63e5',pointRadius:0,borderWidth:2.8,tension:0,spanGaps:false},
+  {type:'scatter',label:'Start callouts',data:marks.map(p=>({x:p.x,y:p.y})),pointRadius:0,pointHitRadius:0,showLine:false}
+ ]},options:brakeChartOptions(maxSpeed)});
+}
+function buildPrintableReport(brake){
+ const host=$('printReport');host.innerHTML='';
+ const meta=`Train ${$('trainNo').value||'—'} · ${$('runDate').value||'—'} · ${$('depStation').value||'—'} to ${$('arrStation').value||'—'} · LP ${$('lpName').value||'—'} · ALP ${$('alpName').value||'—'}`;
+ const page=(title,cls='')=>{const d=document.createElement('section');d.className='print-page '+cls;d.innerHTML=`<h2 class="report-page-title">${title}</h2><p class="report-note">${meta}</p>`;host.appendChild(d);return d;};
+
+  // Print one full-run profile on the first report page.
+  const stationLabels=filteredRows.map((r,i)=>{const code=String(getVal(r,['last/cur stationCode','stationCode','STATION_CODE'])||'').trim();const prev=i?String(getVal(filteredRows[i-1],['last/cur stationCode','stationCode','STATION_CODE'])||'').trim():'';return code&&code!==prev?code:'';});
+  const stationSpeeds=mpsProfileSpeeds();
+  const mps=getMps(),hsValues=filteredRows.map(()=>null),hsColors=filteredRows.map(()=>'#ed8b00');
+  signalMatches.forEach(h=>{if(h.index>=0&&h.index<hsValues.length&&stationSpeeds[h.index]!==null){hsValues[h.index]=h.speed;hsColors[h.index]=h.speed>mps?'#d62828':'#ed8b00';}});
+  const midpoint=filteredRows.length;
+  [[0,midpoint,'FULL-RUN SPEED PROFILE','printStationChart']].forEach(([from,to,title,id])=>{
+    const profilePage=page(title,'page-overview');profilePage.querySelector('.report-note')?.remove();
+    if(from===0)profilePage.querySelector('.report-page-title')?.remove();
+    if(from===0){const printHeader=document.querySelector('header .headrow')?.cloneNode(true);if(printHeader){printHeader.classList.add('print-brand-header');profilePage.insertBefore(printHeader,profilePage.firstChild);}}
+    if(from===0){
+      profilePage.classList.add('has-journey-details');
+      const details=document.createElement('div');details.className='journey-summary-compact';
+      const detailTitle=document.createElement('h3');detailTitle.textContent='JOURNEY DETAILS';details.appendChild(detailTitle);
+      const fields=[['DATE OF RUN',$('runDate').value],['TRAIN NO',$('trainNo').value],['LOCO NUMBER (OPTIONAL)',$('locoNo').value],['LP NAME',$('lpName').value],['NOMINATED CLI NAME',$('cliName').value],['ALP NAME',$('alpName').value],['UP / DOWN',$('direction').value],['DEP STATION',$('depStation').value],['ARR STATION',$('arrStation').value],['MPS (km/h)',$('mps').value],['GOODS / COACHING',$('trainType').value],['ANALYSED BY',$('analysedBy').value],['ANALYSED DATE',$('analysedDate').value],['DEP TIME (HH:MM)',$('depTime').value],['ARR TIME (HH:MM)',$('arrTime').value],['GPS MATCH TOLERANCE','10 metres (fixed)']];
+      const table=document.createElement('table');table.className='journey-detail-table';const tbody=document.createElement('tbody');
+      for(let i=0;i<fields.length;i+=4){const tr=document.createElement('tr');for(let j=i;j<i+4;j++){const td=document.createElement('td');const field=document.createElement('span');field.className='journey-detail-label';field.textContent=fields[j][0];const value=document.createElement('strong');value.className='journey-detail-value';value.textContent=fields[j][1]||'—';td.append(field,value);tr.appendChild(td);}tbody.appendChild(tr);}
+      table.appendChild(tbody);details.appendChild(table);profilePage.appendChild(details);
+    }
+    const chartBox=document.createElement('div');chartBox.className='report-chart overview-chart';chartBox.innerHTML=`<canvas id="${id}"></canvas>`;profilePage.appendChild(chartBox);
+    const plugin={id:'printHomeCallouts'+from,afterDatasetsDraw(ch){const ctx=ch.ctx,meta=ch.getDatasetMeta(1);ctx.save();ctx.font='bold 9px Arial';ctx.textAlign='center';signalMatches.filter(h=>h.index>=from&&h.index<to).forEach(h=>{const pt=meta.data[h.index-from];if(!pt)return;ctx.fillStyle=h.speed>mps?'#c62828':'#8a4b00';ctx.fillText(`${h.code} ${h.speed.toFixed(1)}`,pt.x,pt.y-9);});ctx.restore();}};
+    makeChart(chartBox.querySelector('canvas'),{type:'line',plugins:[plugin],data:{labels:stationLabels.slice(from,to),datasets:[{label:'Speed (km/h)',data:stationSpeeds.slice(from,to),borderColor:'#1769aa',segment:{borderColor:ctx=>mps&&(ctx.p0.parsed.y>mps||ctx.p1.parsed.y>mps)?'#d62828':'#1769aa'},pointRadius:0,borderWidth:2.55,tension:0},{label:'Home Signal speed (km/h)',data:hsValues.slice(from,to),borderColor:'#ed8b00',backgroundColor:hsColors.slice(from,to),pointBackgroundColor:hsColors.slice(from,to),pointRadius:hsValues.slice(from,to).map(v=>v===null?0:5),showLine:false}]},options:{responsive:true,maintainAspectRatio:false,scales:{x:{ticks:{autoSkip:true,maxTicksLimit:22,maxRotation:45},title:{display:true,text:'Station code'}},y:{type:'linear',beginAtZero:true,min:0,max:140,grace:0,ticks:{stepSize:20,autoSkip:false},title:{display:true,text:'Speed (km/h)'}}},plugins:{legend:{position:'bottom',labels:{font:{size:8}}}}}});
+    if(from===0){
+      const irrTitle=document.createElement('h3');irrTitle.textContent='IRREGULARITIES';irrTitle.className='irregularities-title';profilePage.appendChild(irrTitle);
+      const remark=document.createElement('div');remark.className='remark-box';remark.textContent=$('cliRemark').value||'—';profilePage.appendChild(remark);
+    }
+  });
+
+  // Home Signal details occupy a full page for readable print text.
+  let p=page('STOPPING STATION SPEED DETAILS','page-signals');
+  const hsWrap=document.createElement('div');hsWrap.className='signal-half';
+ const hsTop=document.createElement('table');hsTop.className='report-table signal-table signal-table-top';
+ hsTop.innerHTML='<thead><tr><th>STATION</th><th>HOME PASSING SPEED (km/h)</th><th>2000M</th><th>1500M</th><th>1000M</th><th>500M</th><th>200M</th><th>100M</th><th>50M</th><th>HOME SPEED LIMIT</th><th>STATUS</th></tr></thead><tbody></tbody>';
+ const hsBottom=null;
+ const hsLimit=$('trainType').value==='GOODS'?40:60;
+ homeSignalDetailRows().forEach(row=>{
+   const h=row.h, over=h.speed>hsLimit;
+   const topValues=[row.stationName,h.speed.toFixed(1),...row.fromStop,hsLimit,over?'ABOVE LIMIT':'Within limit'];
+   const addRow=(table,values)=>{
+     const tr=document.createElement('tr');
+     values.forEach((v,i)=>{const td=document.createElement('td');td.textContent=v??'—';
+       if(i===1){td.style.fontWeight='800';}
+       if(i===1&&over){td.style.color='#c62828';}
+       if(i===10&&over){td.style.color='#c62828';td.style.fontWeight='800';}
+       tr.appendChild(td);
+     });
+     table.querySelector('tbody').appendChild(tr);
+   };
+   addRow(hsTop,topValues);
+ });
+ if(!signalMatches.length){
+   const tr=document.createElement('tr');tr.innerHTML='<td colspan="11">No stopping Home Signal matches found.</td>';hsTop.querySelector('tbody').appendChild(tr);
+ }
+ hsWrap.append(hsTop);p.appendChild(hsWrap);
+ const brakePage=page('BFT / BPT – FIRST 10 KM','page-brake');
+  const brakeWrap=document.createElement('div');brakeWrap.className='brake-half';
+ const brakeTitle=document.createElement('h3');brakeTitle.textContent='BFT / BPT – FIRST 10 KM';brakeWrap.appendChild(brakeTitle);
+ const brakeChart=document.createElement('div');brakeChart.className='report-chart brake-chart';brakeChart.innerHTML='<canvas id="printBrakeChart"></canvas>';brakeWrap.appendChild(brakeChart);brakePage.appendChild(brakeWrap);renderPrintBrakeChart(brake);
+ const bt=document.createElement('table');bt.className='report-table brake-table';bt.innerHTML='<thead><tr><th>Test</th><th>Start KM</th><th>Start Speed</th><th>End KM</th><th>End Speed</th><th>Result</th></tr></thead><tbody></tbody>';
+ [['BFT',brake.bft],['BPT',brake.bpt]].forEach(([n,x])=>{const tr=document.createElement('tr');(x?[n,x.startKm.toFixed(3),x.startSpeed.toFixed(1),x.endKm.toFixed(3),x.endSpeed.toFixed(1),n+' OK']:[n,'—','—','—','—','Not detected']).forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td);});bt.querySelector('tbody').appendChild(tr);});brakeWrap.appendChild(bt);
+
+ // Individual stopping charts: four per A4 page, in consecutive groups.
+ const individualPages=[];
+ for(let start=0;start<stoppages.length;start+=4){
+   const subset=stoppages.slice(start,start+4),pg=page(`INDIVIDUAL STOPPING CHARTS – ${start+1} TO ${start+subset.length}`,'page-individual');
+   const grid=document.createElement('div');grid.className='report-grid stop-grid';grid.style.gridTemplateColumns='repeat(2,minmax(0,1fr))';grid.style.gap='7px';pg.appendChild(grid);
+   subset.forEach((st,j)=>{const idx=start+j,w=document.createElement('div');w.className='report-chart';w.innerHTML=`<h3>Stop ${idx+1} · ${st.station} · ${fmt(st.time)}</h3><canvas id="printStop${idx}"></canvas>`;grid.appendChild(w);makeChart(w.querySelector('canvas'),stopChartConfig(st));});
+   individualPages.push(pg);
+ }
+ if(!individualPages.length){const pg=page('INDIVIDUAL STOPPING CHARTS','page-individual');pg.insertAdjacentHTML('beforeend','<p>No eligible stoppages detected after excluding the departure station.</p>');individualPages.push(pg);}
+
+ // Comparison: each chart compares five stops; put four comparison charts on each page.
+ const comparisonGroups=[];
+ for(let start=0;start<stoppages.length;start+=5)comparisonGroups.push({start,group:stoppages.slice(start,start+5)});
+ const comparisonPages=[];
+ for(let i=0;i<comparisonGroups.length;i+=4){
+   const pg=page('MULTIPLE STOPPAGE COMPARISON','page-comparison');
+   comparisonGroups.slice(i,i+4).forEach(({start,group})=>{
+     const multi=document.createElement('div');multi.className='report-chart multi-chart';
+     multi.innerHTML=`<h3>Speed profile comparison – stoppages ${start+1} to ${start+group.length} (2 km to stop)</h3><canvas id="printMulti${start}"></canvas>`;
+     pg.appendChild(multi);
+     const datasets=group.map((st,j)=>({label:`Stop ${start+j+1} · ${st.station}`,data:Array.from({length:11},(_,k)=>{const d=k*200,x=sampleBeforeStop(st.index,2000-d);return {x:d,y:x?x.speed:null};}),borderColor:chartColor(start+j),pointRadius:1,borderWidth:1.65,tension:0,spanGaps:false}));
+     makeChart(multi.querySelector('canvas'),{type:'line',data:{datasets},options:{responsive:false,maintainAspectRatio:false,animation:false,parsing:false,scales:{x:{type:'linear',min:0,max:2000,ticks:{stepSize:200,callback:v=>(2000-Number(v)).toLocaleString('en-IN')},title:{display:true,text:'Distance before stoppage (m)'}},y:{type:'linear',beginAtZero:true,min:0,max:140,suggestedMin:0,suggestedMax:140,grace:0,ticks:{stepSize:10,autoSkip:false},title:{display:true,text:'Speed (km/h)'}}},plugins:{legend:{position:'bottom',labels:{font:{size:12,weight:'bold'},boxWidth:10}}}}});
+   });
+   comparisonPages.push(pg);
+ }
+ // Ensure comparison pages are printed before individual stopping charts.
+ if(comparisonPages.length&&individualPages.length){
+   const firstIndividual=individualPages[0];
+   comparisonPages.forEach(pg=>host.insertBefore(pg,firstIndividual));
+ }
+ // One editable IRREGULARITIES section only, appended to the final report page.
+ const lastPage=individualPages[individualPages.length-1]||comparisonPages[comparisonPages.length-1]||p;
+ lastPage.classList.add('last-report-page');
+ }
+$('cliRemark').addEventListener('input',()=>{const auto=generatedCliRemarks();const v=$('cliRemark').value; $('cliRemark').dataset.manualRemark=v.startsWith(auto)?v.slice(auto.length).trim():v;const box=$('printReport').querySelector('.remark-box');if(box)box.textContent=v||' ';});
+
+function renderSignals(){
+ const body=$('signalTable').querySelector('tbody');body.innerHTML='';
+ const threshold=$('trainType').value==='GOODS'?40:60;
+ const rows=homeSignalDetailRows();
+ for(const row of rows){
+   const h=row.h,over=h.speed>threshold;
+   const vals=[row.stationName,h.speed.toFixed(1),...row.fromStop,threshold+' km/h',over?'ABOVE LIMIT':'Within limit'];
+   const tr=document.createElement('tr');
+   vals.forEach((v,i)=>{const td=document.createElement('td');td.textContent=v;if(i===1)td.style.fontWeight='800';if(over&&(i===1||i===10)){td.style.color='#c62828';td.style.fontWeight='800';}tr.appendChild(td);});
+   body.appendChild(tr);
+ }
+ if(!rows.length)body.innerHTML='<tr><td colspan="11">No stopping Home Signal matches found within 10 metres.</td></tr>';
+}
+$('downloadBtn').addEventListener('click',()=>{if(!window.XLSX){alert('Excel library unavailable. Check internet connection and reload.');return;}const meta=[['Field','Value'],['Date of Run',$('runDate').value],['Train No',$('trainNo').value],['Loco No',$('locoNo').value],['LP Name',$('lpName').value],['Nominated CLI Name',$('cliName').value],['ALP Name',$('alpName').value],['Direction',$('direction').value],['Departure Station',$('depStation').value],['Arrival Station',$('arrStation').value],['MPS',$('mps').value],['Goods/Coaching',$('trainType').value],['Analysed By',$('analysedBy').value],['Analysed Date',$('analysedDate').value],['Departure Time',$('depTime').value],['Arrival Time',$('arrTime').value],['GPS Tolerance (m)',10],['Filtered Records',filteredRows.length],['Home Signal Matches',signalMatches.length]];const clean=filteredRows.map(r=>{const o={};for(const [k,v] of Object.entries(r))if(!k.startsWith('__'))o[k]=(norm(k)==='loggingtime'?fmt(r.__time):v);o['Matched Home Signal']=r.__matchCode||'';return o;});for(const h of signalMatches){clean[h.index]['Matched Home Signal']=h.code;clean[h.index]['Home Signal Distance (m)']=+h.dist.toFixed(2);}const threshold=$('trainType').value==='GOODS'?40:60;const sig=homeSignalDetailRows().map(row=>{const h=row.h;return {'STATION_NAME':row.stationName,'STATION_CODE':h.code,'HOME_PASSING_SPEED_KMPH':h.speed,'SPEED_2000M_BEFORE_STOPPAGE':row.fromStop[0],'SPEED_1500M_BEFORE_STOPPAGE':row.fromStop[1],'SPEED_1000M_BEFORE_STOPPAGE':row.fromStop[2],'SPEED_500M_BEFORE_STOPPAGE':row.fromStop[3],'SPEED_200M_BEFORE_STOPPAGE':row.fromStop[4],'SPEED_100M_BEFORE_STOPPAGE':row.fromStop[5],'SPEED_50M_BEFORE_STOPPAGE':row.fromStop[6],'HOME_SPEED_LIMIT_KMPH':threshold,'STATUS':h.speed>threshold?'ABOVE LIMIT':'Within limit','SIGNAL_LATITUDE':h.lat,'SIGNAL_LONGITUDE':h.lon};});const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(meta),'Journey Details');XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(clean),'Filtered Data');XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(sig),'Stopping Home Signals');const brake=detectBrakeEvents();const brakeRows=[['Test','Start KM','Start Speed km/h','End KM','End Speed km/h','Result'],...['BFT','BPT'].map(k=>{const x=brake[k.toLowerCase()];return x?[k,x.startKm,x.startSpeed,x.endKm,x.endSpeed,k+' OK']:[k,'','','','','Not detected'];})];XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(brakeRows),'BFT BPT');const stopRows=stoppages.map((s,i)=>({No:i+1,Station:s.station,Stop_Time:fmt(s.time),Home_Speed:s.home?s.home.speed:'',...Object.fromEntries([2000,1500,1000,500,200,100,50,20].map(d=>[d+'m',sampleBeforeStop(s.index,d)?.speed??'']))}));XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(stopRows),'Stoppage Summary');const cli=[{CLI_Remark:$('cliRemark').value||''}];XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(cli),'CLI Remarks');const name=analysisFileBaseName()+'.xlsx';XLSX.writeFile(wb,name);});
+$('resetBtn').addEventListener('click',()=>{rawRows=[];filteredRows=[];signalMatches=[];stoppages=[];destroyReportCharts();$('printReport').innerHTML='';$('csvFile').value='';$('fileInfo').textContent='No CSV selected.';$('results').classList.add('hidden');setStatus('');});
+async function readMasterFile(file){const ext=file.name.toLowerCase().split('.').pop();if(ext==='csv')return parseCsv(await file.text());if(!window.XLSX)throw Error('Excel library not loaded. Check internet connection.');const buf=await file.arrayBuffer(),wb=XLSX.read(buf,{type:'array'});return XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:''});}
+$('saveMaster').addEventListener('click',async()=>{try{const f=$('masterFile').files[0];if(!f)throw Error('Select a master file first.');const rows=await readMasterFile(f);if(!rows.length)throw Error('Master file is empty.');const records=rows.map(r=>({STATION_CODE:String(getVal(r,['STATION_CODE'])).trim(),LATITUDE:Number(getVal(r,['LATITUDE'])),LONGITUDE:Number(getVal(r,['LONGITUDE']))})).filter(r=>r.STATION_CODE&&Number.isFinite(r.LATITUDE)&&Number.isFinite(r.LONGITUDE));if(!records.length)throw Error('No valid records. Required columns: STATION_CODE, LATITUDE, LONGITUDE.');const dir=$('masterDirection').value;await dbPut(dir,records);$('masterStatus').innerHTML=`<div class="notice success">${dir} master database updated with ${records.length} coordinates.</div>`;await refreshMaster();await populateStationDropdowns();}catch(e){$('masterStatus').innerHTML='<div class="notice error">'+e.message+'</div>';}}); 
+async function refreshMaster(){for(const dir of ['UP','DOWN'])$(dir.toLowerCase()+'Count').textContent=(await dbGet(dir)).length;await renderMasterPreview();}
+$('previewDirection').addEventListener('change',renderMasterPreview);
+async function renderMasterPreview(){const dir=$('previewDirection').value,rows=await dbGet(dir);$('previewCount').textContent=rows.length+' records';const b=$('masterTable').querySelector('tbody');b.innerHTML='';rows.forEach((r,i)=>{const tr=document.createElement('tr');[i+1,r.STATION_CODE,r.LATITUDE,r.LONGITUDE].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td);});b.appendChild(tr);});}
+$('exportMaster').addEventListener('click',async()=>{const dir=$('previewDirection').value,rows=await dbGet(dir);if(window.XLSX){const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows),'Master Data');XLSX.writeFile(wb,dir+'_DIRECTION_MASTER.xlsx');}else{const csv='STATION_CODE,LATITUDE,LONGITUDE\n'+rows.map(r=>[r.STATION_CODE,r.LATITUDE,r.LONGITUDE].join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=dir+'_DIRECTION_MASTER.csv';a.click();}});
+document.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click',()=>{if(btn.dataset.tab==='master'){const pw=prompt('Enter administrator password to access UP/DOWN master data:');if(pw!=='38603860'){alert('Incorrect password. Admin access denied.');return;}}document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b===btn));['analysis','master','help'].forEach(id=>$(id).classList.toggle('hidden',id!==btn.dataset.tab));}));
+$('analysedDate').value=new Date().toISOString().slice(0,10);init();
+</script></body></html>
